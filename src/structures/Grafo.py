@@ -18,6 +18,7 @@ class Grafo:
             for vertice in vertices
         }
         self.arcos = arcos
+        self.claseArcos = clase_arcos
 
         adyacencias = {
            vertice.id: {} for vertice in vertices
@@ -63,6 +64,9 @@ class Grafo:
 
     def obtenerVertices(self):
         return [vertice for vertice in self.vertices.values()]
+    
+    def obtenerOrden(self):
+        return len(self.obtenerVertices())
 
     def obtenerArcos(self):
         return [arco for arco in self.arcos]
