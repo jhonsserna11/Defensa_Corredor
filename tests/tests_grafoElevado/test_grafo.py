@@ -119,3 +119,13 @@ def test_rechazar_vertices_con_ids_duplicados():
 
     with pytest.raises(ValueError):
         Grafo([v1, v2], [], Arco_elevado)
+
+def test_rechazar_arcos_duplicados():
+    v1 = Vertice(1, 10, 10, "transito")
+    v2 = Vertice(2, 20, 20, "transito")
+
+    a1 = Arco_elevado(v1, v2, 10, 5)
+    a2 = Arco_elevado(v2, v1, 10, 5)
+
+    with pytest.raises(ValueError):
+        Grafo([v1, v2], [a1, a2], Arco_elevado)
