@@ -1,15 +1,15 @@
 import pytest
 
-from src.structures.Vertice import Vertice
+from src.structures.Vertice import Vertice, TipoVertice
 from src.structures.Arco_elevado import Arco_elevado
 from src.algorithms.calcularTiemposMST import calcularTiemposMST
 
 
 def crear_arbol_lineal():
-    v1 = Vertice(1, 10, 10, "base")
-    v2 = Vertice(2, 20, 10, "transito")
-    v3 = Vertice(3, 30, 10, "transito")
-    v4 = Vertice(4, 40, 10, "transito")
+    v1 = Vertice(1, 10, 10, TipoVertice.BASE)
+    v2 = Vertice(2, 20, 10, TipoVertice.TRANSITO)
+    v3 = Vertice(3, 30, 10, TipoVertice.TRANSITO)
+    v4 = Vertice(4, 40, 10, TipoVertice.TRANSITO)
 
     return [
         Arco_elevado(v1, v2, 5, 3),
@@ -32,11 +32,11 @@ def test_calcular_tiempos_arbol_lineal():
 
 
 def test_calcular_tiempos_arbol_ramificado():
-    v1 = Vertice(1, 10, 10, "base")
-    v2 = Vertice(2, 20, 10, "transito")
-    v3 = Vertice(3, 10, 20, "transito")
-    v4 = Vertice(4, 30, 10, "transito")
-    v5 = Vertice(5, 10, 30, "transito")
+    v1 = Vertice(1, 10, 10, TipoVertice.BASE)
+    v2 = Vertice(2, 20, 10, TipoVertice.TRANSITO)
+    v3 = Vertice(3, 10, 20, TipoVertice.TRANSITO)
+    v4 = Vertice(4, 30, 10, TipoVertice.TRANSITO)
+    v5 = Vertice(5, 10, 30, TipoVertice.CANDIDATO_TORRE, 10.5)
 
     arbol = [
         Arco_elevado(v1, v2, 5, 3),
@@ -61,10 +61,10 @@ def test_calcular_tiempos_base_aislada():
     assert resultado == {1: 0}
 
 def test_calcular_tiempos_arbol_arcos_desordenados():
-    v1 = Vertice(1, 10, 10, "base")
-    v2 = Vertice(2, 20, 10, "transito")
-    v3 = Vertice(3, 30, 10, "transito")
-    v4 = Vertice(4, 40, 10, "transito")
+    v1 = Vertice(1, 10, 10, TipoVertice.BASE)
+    v2 = Vertice(2, 20, 10, TipoVertice.TRANSITO)
+    v3 = Vertice(3, 30, 10, TipoVertice.TRANSITO)
+    v4 = Vertice(4, 40, 10, TipoVertice.TRANSITO)
 
     arbol = [
         Arco_elevado(v4, v3, 7, 4),

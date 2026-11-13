@@ -1,14 +1,14 @@
 
 import pytest
 
-from src.structures.Vertice import Vertice
+from src.structures.Vertice import Vertice, TipoVertice
 from src.structures.Arco_elevado import Arco_elevado
 
 
 @pytest.fixture
 def vertices():
-    a = Vertice(1, 10, 10, "transito")
-    b = Vertice(2, 20, 20, "transito")
+    a = Vertice(1, 10, 10, TipoVertice.TRANSITO)
+    b = Vertice(2, 20, 20, TipoVertice.TRANSITO)
     return a, b
 
 

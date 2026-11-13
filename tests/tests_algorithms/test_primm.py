@@ -1,5 +1,5 @@
 
-from src.structures.Vertice import Vertice
+from src.structures.Vertice import Vertice, TipoVertice
 from src.structures.Grafo import Grafo
 from src.structures.Arco_elevado import Arco_elevado
 from src.structures.Puente import Puente
@@ -10,7 +10,7 @@ import pytest
 
 def crear_grafo(ids, conexiones):
     vertices = {
-        id: Vertice(id, id * 10, 10, "transito")
+        id: Vertice(id, id * 10, 10, TipoVertice.TRANSITO)
         for id in ids
     }
 
@@ -29,7 +29,7 @@ def crear_grafo(ids, conexiones):
 
 def crear_grafo_conPuente(ids, conexiones):
     vertices = {
-        id: Vertice(id, id * 10, 10, "transito")
+        id: Vertice(id, id * 10, 10, TipoVertice.TRANSITO)
         for id in ids
     }
 
