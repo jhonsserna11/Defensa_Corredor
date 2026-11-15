@@ -24,12 +24,15 @@ def primm(grafo: Grafo, idinicial: int):
         # Buscar el arco de menor peso
 
         for i in range(1, len(candidatos)):
+            #tPie
             if candidatos[i][0] < candidatos[indice_menor][0]:
                 indice_menor = i
             elif candidatos[i][0] == candidatos[indice_menor][0]:
+                # idmin
                 if candidatos[i][1] < candidatos[indice_menor][1]:
                     indice_menor = i
                 elif candidatos[i][1] == candidatos[indice_menor][1]:
+                    #idmax
                     if candidatos[i][2] < candidatos[indice_menor][2]:
                         indice_menor = i
 

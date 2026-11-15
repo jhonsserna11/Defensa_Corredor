@@ -3,6 +3,8 @@ from src.structures.Grafo import Grafo
 from src.structures.Vertice import Vertice, TipoVertice
 from src.structures.Arco_elevado import Arco_elevado
 
+from src.services.construirGrafos import construirGrafos
+
 
 # --------------------------------------------------
 # CONSTRUCCIÓN DE GRAFOS
@@ -129,3 +131,11 @@ def test_rechazar_arcos_duplicados():
 
     with pytest.raises(ValueError):
         Grafo([v1, v2], [a1, a2], Arco_elevado)
+
+def test_errorConMasDeUnaBase():
+    v1 = Vertice(1, 1, 1, TipoVertice.BASE)
+    v2 = Vertice(2, 2, 2, TipoVertice.BASE)
+    arco = Arco_elevado(v1, v2, 5, 10)
+
+    with pytest.raises(ValueError):
+        construirGrafos([v1, v2], [arco], [], [])
