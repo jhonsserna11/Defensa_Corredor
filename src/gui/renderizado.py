@@ -1,0 +1,667 @@
+
+import pygame
+
+from src.structures.Vertice import TipoVertice
+from src.structures.Puente import Puente
+
+
+class Renderizado:
+
+    # Colores generales
+    FONDO = (24, 27, 35)
+    PANEL = (34, 39, 50)
+    BLANCO = (235, 235, 235)
+    GRIS = (150, 155, 165)
+
+    # Colores de vértices
+    COLORES_VERTICES = {
+        TipoVertice.BASE: (245, 190, 60),
+        TipoVertice.CANDIDATO_TORRE: (65, 145, 220),
+        TipoVertice.TRANSITO: (160, 165, 175),
+        TipoVertice.HELIPUERTO: (175, 100, 220),
+        TipoVertice.ENTRADA: (65, 190, 130),
+        TipoVertice.SALIDA: (220, 75, 75)
+    }
+
+    COLOR_ARCO = (110, 120, 140)
+    COLOR_PUENTE = (220, 145, 65)
+
+    RADIO_VERTICE = 12
+
+    def __init__(self, pantalla, grafoElevado, grafoLaberinto):
+        self.pantalla = pantalla
+        self.grafoElevado = grafoElevado
+        self.grafoLaberinto = grafoLaberinto
+
+        self.fuente = pygame.font.SysFont("Arial", 24, bold=True)
+        self.fuente_secundaria = pygame.font.SysFont("Arial", 16)
+        self.fuente_pesos = pygame.font.SysFont("Arial", 13)
+
+        self.vista_actual = "2d"
+
+        self.opciones_menu = {
+            "2d": pygame.Rect(10, 115, 180, 45),
+            "isometrica": pygame.Rect(10, 170, 180, 45),
+            "unidades": pygame.Rect(10, 245, 180, 45),
+            "rutas": pygame.Rect(10, 300, 180, 45),
+            "resultados": pygame.Rect(10, 355, 180, 45)
+        }
+
+
+    def dibujar(self):
+
+        self.pantalla.fill(self.FONDO)
+
+        ancho, alto = self.pantalla.get_size()
+
+        # Menú lateral
+        self._dibujar_menu()
+
+        # Área principal
+        area = pygame.Rect(
+            220,
+            20,
+            ancho - 240,
+            alto - 40
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            self.FONDO,
+            area
+        )
+
+        if self.vista_actual == "2d":
+
+            self._dibujar_vista_2d(area)
+
+        elif self.vista_actual == "isometrica":
+
+            self._dibujar_vista_isometrica(area)
+
+        elif self.vista_actual == "unidades":
+
+            self._dibujar_apartado_pendiente(
+                area, "Unidades"
+            )
+
+        elif self.vista_actual == "rutas":
+
+            self._dibujar_apartado_pendiente(
+                area, "Rutas"
+            )
+
+        elif self.vista_actual == "resultados":
+
+            self._dibujar_apartado_pendiente(
+                area, "Resultados"
+            )
+
+    
+    def _dibujar_grafo(self, grafo, panel):
+
+        vertices = grafo.obtenerVertices()
+        arcos = grafo.obtenerArcos()
+
+        if not vertices:
+            return
+
+        # Área disponible para representar los vértices
+        area = pygame.Rect(
+            panel.x + 30,
+            panel.y + 100,
+            panel.width - 60,
+            panel.height - 130
+        )
+
+        posiciones = self._calcular_posiciones(vertices, area)
+
+        # Primero dibujamos las aristas
+        for arco in arcos:
+
+            v1 = arco.vertices[0]
+            v2 = arco.vertices[1]
+
+            p1 = posiciones[v1.id]
+            p2 = posiciones[v2.id]
+
+            es_puente = isinstance(arco, Puente)
+
+            color = (
+                self.COLOR_PUENTE
+                if es_puente
+                else self.COLOR_ARCO
+            )
+
+            pygame.draw.line(
+                self.pantalla,
+                color,
+                p1,
+                p2,
+                3
+            )
+
+            # Etiqueta del arco
+            texto_peso = self._obtener_etiqueta_arco(arco)
+
+            punto_medio = (
+                (p1[0] + p2[0]) // 2,
+                (p1[1] + p2[1]) // 2
+            )
+
+            superficie = self.fuente_pesos.render(
+                texto_peso, True, self.BLANCO
+            )
+
+            rect_texto = superficie.get_rect(
+                center=punto_medio
+            )
+
+            self.pantalla.blit(superficie, rect_texto)
+
+        # Después dibujamos los vértices
+        for vertice in vertices:
+
+            posicion = posiciones[vertice.id]
+
+            color = self.COLORES_VERTICES.get(
+                vertice.tipo, self.GRIS
+            )
+
+            pygame.draw.circle(
+                self.pantalla,
+                color,
+                posicion,
+                self.RADIO_VERTICE
+            )
+
+            pygame.draw.circle(
+                self.pantalla,
+                self.BLANCO,
+                posicion,
+                self.RADIO_VERTICE,
+                2
+            )
+
+            etiqueta = self.fuente_secundaria.render(
+                str(vertice.id), True, self.BLANCO
+            )
+
+            self.pantalla.blit(
+                etiqueta,
+                (posicion[0] + 15, posicion[1] - 10)
+            )
+
+    def _calcular_posiciones(self, vertices, area):
+
+        min_x = min(v.posX for v in vertices)
+        max_x = max(v.posX for v in vertices)
+
+        min_y = min(v.posY for v in vertices)
+        max_y = max(v.posY for v in vertices)
+
+        rango_x = max_x - min_x
+        rango_y = max_y - min_y
+
+        posiciones = {}
+
+        for vertice in vertices:
+
+            # Normalización horizontal
+            if rango_x == 0:
+                x = area.centerx
+            else:
+                proporcion_x = (
+                    (vertice.posX - min_x) / rango_x
+                )
+                x = area.x + proporcion_x * area.width
+
+            # Normalización vertical
+            if rango_y == 0:
+                y = area.centery
+            else:
+                proporcion_y = (
+                    (vertice.posY - min_y) / rango_y
+                )
+                y = area.bottom - proporcion_y * area.height
+
+            posiciones[vertice.id] = (int(x), int(y))
+
+        return posiciones
+
+    def _obtener_etiqueta_arco(self, arco):
+
+        # Arcos del grafo elevado
+        if hasattr(arco, "tPie"):
+
+            etiqueta = f"P:{arco.tPie} M:{arco.tMoto}"
+
+            if isinstance(arco, Puente):
+                etiqueta += f" ({arco.resisActual}/{arco.resisMax})"
+
+            return etiqueta
+
+        # Arcos del laberinto
+        if hasattr(arco, "obtenerTiempoRecorrido"):
+            tiempo = arco.obtenerTiempoRecorrido()
+
+            return (
+                f"L:{arco.longitud:g} "
+                f"V:{arco.velocidad:g} "
+                f"T:{tiempo:.1f}s"
+            )
+
+        return ""
+
+    def _texto(self, contenido, x, y, color, fuente):
+
+        superficie = fuente.render(
+            contenido, True, color
+        )
+
+        self.pantalla.blit(superficie, (x, y))
+
+    
+    def procesar_click(self, posicion):
+
+        for opcion, rectangulo in self.opciones_menu.items():
+
+            if rectangulo.collidepoint(posicion):
+                self.vista_actual = opcion
+                return
+
+
+    def _dibujar_menu(self):
+
+        ancho, alto = self.pantalla.get_size()
+
+        pygame.draw.rect(
+            self.pantalla,
+            (30, 35, 45),
+            pygame.Rect(0, 0, 200, alto)
+        )
+
+        self._texto(
+            "P. TARDO",
+            20, 30,
+            (245, 190, 60),
+            self.fuente
+        )
+
+        self._texto(
+            "VISUALIZACION",
+            20, 90,
+            self.GRIS,
+            self.fuente_secundaria
+        )
+
+        etiquetas = {
+            "2d": "Grafos 2D",
+            "isometrica": "Vista isometrica",
+            "unidades": "Unidades",
+            "rutas": "Rutas",
+            "resultados": "Resultados"
+        }
+
+        for opcion, rectangulo in self.opciones_menu.items():
+
+            seleccionado = self.vista_actual == opcion
+
+            fondo = (
+                (65, 85, 110)
+                if seleccionado
+                else (30, 35, 45)
+            )
+
+            color_texto = (
+                self.BLANCO
+                if seleccionado
+                else self.GRIS
+            )
+
+            pygame.draw.rect(
+                self.pantalla,
+                fondo,
+                rectangulo,
+                border_radius=7
+            )
+
+            self._texto(
+                etiquetas[opcion],
+                rectangulo.x + 12,
+                rectangulo.y + 12,
+                color_texto,
+                self.fuente_secundaria
+            )
+
+
+    def _dibujar_apartado_pendiente(self, area, titulo):
+
+        self._texto(
+            titulo,
+            area.x + 30,
+            area.y + 30,
+            self.BLANCO,
+            self.fuente
+        )
+
+        self._texto(
+            "Apartado en desarrollo",
+            area.x + 30,
+            area.y + 85,
+            self.GRIS,
+            self.fuente_secundaria
+        )
+
+    def _dibujar_vista_2d(self, area):
+        margen = 20
+        separacion = 20
+
+        ancho_panel = (area.width - 2 * margen - separacion) // 2
+        alto_panel = area.height - 2 * margen
+
+        rect_ge = pygame.Rect(
+            area.x + margen,
+            area.y + margen,
+            ancho_panel,
+            alto_panel
+        )
+
+        rect_gm = pygame.Rect(
+            area.x + margen + ancho_panel + separacion,
+            area.y + margen,
+            ancho_panel,
+            alto_panel
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            self.PANEL,
+            rect_ge,
+            border_radius=10
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            self.PANEL,
+            rect_gm,
+            border_radius=10
+        )
+
+        self._texto(
+            "Grafo elevado (GE)",
+            rect_ge.x + 20,
+            rect_ge.y + 15,
+            (65, 145, 220),
+            self.fuente
+        )
+
+        self._texto(
+            "Grafo del laberinto (GM)",
+            rect_gm.x + 20,
+            rect_gm.y + 15,
+            (65, 190, 130),
+            self.fuente
+        )
+
+        self._texto(
+            "Red de movimiento humano",
+            rect_ge.x + 20,
+            rect_ge.y + 48,
+            self.GRIS,
+            self.fuente_secundaria
+        )
+
+        self._texto(
+            "Red de movimiento del convoy",
+            rect_gm.x + 20,
+            rect_gm.y + 48,
+            self.GRIS,
+            self.fuente_secundaria
+        )
+
+        self._dibujar_grafo(self.grafoElevado, rect_ge)
+        self._dibujar_grafo(self.grafoLaberinto, rect_gm)
+
+    
+    def _dibujar_vista_isometrica(self, area):
+
+        vertices_ge = self.grafoElevado.obtenerVertices()
+        vertices_gm = self.grafoLaberinto.obtenerVertices()
+
+        todos = vertices_ge + vertices_gm
+
+        if not todos:
+            return
+
+        # Ambos grafos comparten el mismo sistema de coordenadas
+        min_x = min(v.posX for v in todos)
+        max_x = max(v.posX for v in todos)
+        min_y = min(v.posY for v in todos)
+        max_y = max(v.posY for v in todos)
+
+        # Proyección isométrica de las cuatro esquinas del espacio
+        esquinas = [
+            (min_x, min_y),
+            (max_x, min_y),
+            (max_x, max_y),
+            (min_x, max_y)
+        ]
+
+        proyectadas = [
+            (
+                (x - y) * 0.8660254,
+                (x + y) * 0.5
+            )
+            for x, y in esquinas
+        ]
+
+        min_px = min(p[0] for p in proyectadas)
+        max_px = max(p[0] for p in proyectadas)
+
+        min_py = min(p[1] for p in proyectadas)
+        max_py = max(p[1] for p in proyectadas)
+
+        rango_x = max(max_px - min_px, 1)
+        rango_y = max(max_py - min_py, 1)
+
+        separacion_niveles = min(130, area.height * 0.20)
+
+        espacio_ancho = area.width - 120
+        espacio_alto = area.height - 150 - separacion_niveles
+
+        escala = min(
+            espacio_ancho / rango_x,
+            espacio_alto / rango_y
+        )
+
+        alto_total = rango_y * escala + separacion_niveles
+
+        origen_x = area.centerx - (rango_x * escala) / 2
+        origen_y = area.y + (area.height - alto_total) / 2
+
+        def proyectar(x, y, nivel):
+
+            px = (x - y) * 0.8660254
+            py = (x + y) * 0.5
+
+            pantalla_x = origen_x + (px - min_px) * escala
+
+            pantalla_y = (
+                origen_y
+                + (py - min_py) * escala
+                + nivel
+            )
+
+            return int(pantalla_x), int(pantalla_y)
+
+        # Dibujar los planos
+        esquinas_ge = [
+            proyectar(x, y, 0)
+            for x, y in esquinas
+        ]
+
+        esquinas_gm = [
+            proyectar(x, y, separacion_niveles)
+            for x, y in esquinas
+        ]
+
+        pygame.draw.polygon(
+            self.pantalla,
+            (42, 65, 85),
+            esquinas_ge
+        )
+
+        pygame.draw.polygon(
+            self.pantalla,
+            (35, 65, 55),
+            esquinas_gm
+        )
+
+        # Conectar las cuatro esquinas de ambos planos
+        for esquina_ge, esquina_gm in zip(esquinas_ge, esquinas_gm):
+            pygame.draw.line(
+                self.pantalla,
+                (65, 95, 125),
+                esquina_ge,
+                esquina_gm,
+                1
+            )
+
+        # Contorno inferior, más discreto
+        pygame.draw.polygon(
+            self.pantalla,
+            (65, 105, 85),
+            esquinas_gm,
+            1
+        )
+
+        # Contorno superior, con mayor protagonismo
+        pygame.draw.polygon(
+            self.pantalla,
+            (95, 155, 215),
+            esquinas_ge,
+            2
+        )
+
+        self._texto(
+            "SUPERFICIE - GE",
+            area.x + 20,
+            area.y + 15,
+            (100, 170, 235),
+            self.fuente
+        )
+
+        self._texto(
+            "SUBTERRANEO - GM",
+            area.x + 20,
+            area.y + 48,
+            (100, 210, 145),
+            self.fuente
+        )
+
+        # Dibujar ambos grafos con la misma proyección
+        self._dibujar_grafo_isometrico(
+            self.grafoElevado,
+            proyectar,
+            0
+        )
+
+        self._dibujar_grafo_isometrico(
+            self.grafoLaberinto,
+            proyectar,
+            separacion_niveles
+        )
+
+
+    def _dibujar_grafo_isometrico(self, grafo, proyectar, nivel):
+
+        vertices = grafo.obtenerVertices()
+        arcos = grafo.obtenerArcos()
+
+        posiciones = {}
+
+        for vertice in vertices:
+            posiciones[vertice.id] = proyectar(
+                vertice.posX,
+                vertice.posY,
+                nivel
+            )
+
+        # Primero las aristas
+        for arco in arcos:
+
+            v1 = arco.vertices[0]
+            v2 = arco.vertices[1]
+
+            p1 = posiciones[v1.id]
+            p2 = posiciones[v2.id]
+
+            es_puente = isinstance(arco, Puente)
+
+            color = (
+                self.COLOR_PUENTE
+                if es_puente
+                else self.COLOR_ARCO
+            )
+
+            pygame.draw.line(
+                self.pantalla,
+                color,
+                p1,
+                p2,
+                3
+            )
+
+            etiqueta = self._obtener_etiqueta_arco(arco)
+
+            punto_medio = (
+                (p1[0] + p2[0]) // 2,
+                (p1[1] + p2[1]) // 2
+            )
+
+            superficie = self.fuente_pesos.render(
+                etiqueta,
+                True,
+                self.BLANCO
+            )
+
+            rect = superficie.get_rect(center=punto_medio)
+
+            self.pantalla.blit(superficie, rect)
+
+        # Después los vértices
+        for vertice in vertices:
+
+            posicion = posiciones[vertice.id]
+
+            color = self.COLORES_VERTICES.get(
+                vertice.tipo,
+                self.GRIS
+            )
+
+            pygame.draw.circle(
+                self.pantalla,
+                color,
+                posicion,
+                self.RADIO_VERTICE
+            )
+
+            pygame.draw.circle(
+                self.pantalla,
+                self.BLANCO,
+                posicion,
+                self.RADIO_VERTICE,
+                2
+            )
+
+            etiqueta = self.fuente_secundaria.render(
+                f"{vertice.tipo.value} {vertice.id}",
+                True,
+                self.BLANCO
+            )
+
+            self.pantalla.blit(
+                etiqueta,
+                (posicion[0] + 15, posicion[1] - 10)
+            )
