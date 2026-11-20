@@ -119,7 +119,7 @@ def validarJson(json: dict) -> bool:
             raise ValueError("El contenido de la lista arcos de grafoElevado deben ser diccionarios")
         if "tipo" not in arco:
             raise ValueError("Todos los arcos del grafoElevado deben tener el parametro tipo")
-        if vertice["tipo"] != "camino" and vertice["tipo"] != "puente":
+        if arco["tipo"] != "camino" and arco["tipo"] != "puente":
             raise ValueError("Los arcos elevados solo pueden ser tipo camino o puente")
         if arco["tipo"] == "puente":
             if "resistenciaMaxima" not in arco:

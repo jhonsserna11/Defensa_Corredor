@@ -1,0 +1,72 @@
+
+{
+  "version": 1,
+  "nombre": "corredor_montanoso",
+  "config": {
+    "beta": 0.2,
+    "alpha": 1.5,
+    "K": 3,
+    "D0": 2,
+    "puenteTiempoReconstruccion": 45,
+    "puentePersonalRequerido": 3
+  },
+  "presupuestoInicial": 4500,
+  "grafoElevado": {
+    "vertices": [
+      {"id": 1, "x": 60, "y": 350, "tipo": "base"},
+      {"id": 2, "x": 180, "y": 250, "tipo": "transito"},
+      {"id": 3, "x": 300, "y": 150, "tipo": "candidato_torre", "radioVigilancia": 130, "alturaTorre": 12},
+      {"id": 4, "x": 300, "y": 450, "tipo": "transito"},
+      {"id": 5, "x": 460, "y": 300, "tipo": "candidato_torre", "radioVigilancia": 160, "alturaTorre": 20},
+      {"id": 6, "x": 620, "y": 150, "tipo": "helipuerto"},
+      {"id": 7, "x": 620, "y": 450, "tipo": "candidato_torre", "radioVigilancia": 110, "alturaTorre": 8}
+    ],
+    "arcos": [
+      {"tipo": "camino", "origen": 1, "destino": 2, "tPie": 4, "tMoto": 2},
+      {"tipo": "camino", "origen": 1, "destino": 4, "tPie": 6, "tMoto": 3},
+      {"tipo": "camino", "origen": 2, "destino": 3, "tPie": 5, "tMoto": 3},
+      {"tipo": "puente", "origen": 2, "destino": 4, "tPie": 7, "tMoto": 4, "resistenciaMaxima": 4, "resistenciaActual": 2},
+      {"tipo": "camino", "origen": 3, "destino": 5, "tPie": 6, "tMoto": 3},
+      {"tipo": "camino", "origen": 4, "destino": 5, "tPie": 5, "tMoto": 3},
+      {"tipo": "puente", "origen": 5, "destino": 7, "tPie": 8, "tMoto": 5, "resistenciaMaxima": 3, "resistenciaActual": 1},
+      {"tipo": "camino", "origen": 5, "destino": 6, "tPie": 4, "tMoto": 2},
+      {"tipo": "camino", "origen": 6, "destino": 7, "tPie": 5, "tMoto": 3}
+    ]
+  },
+  "grafoLaberinto": {
+    "vertices": [
+      {"id": 1, "x": 50, "y": 300, "tipo": "entrada"},
+      {"id": 2, "x": 180, "y": 150, "tipo": "transito"},
+      {"id": 3, "x": 180, "y": 450, "tipo": "transito"},
+      {"id": 4, "x": 350, "y": 100, "tipo": "transito"},
+      {"id": 5, "x": 350, "y": 350, "tipo": "transito"},
+      {"id": 6, "x": 530, "y": 200, "tipo": "transito"},
+      {"id": 7, "x": 700, "y": 300, "tipo": "salida"}
+    ],
+    "arcos": [
+      {"origen": 1, "destino": 2, "longitud": 140, "velocidad": 14},
+      {"origen": 1, "destino": 3, "longitud": 160, "velocidad": 10},
+      {"origen": 2, "destino": 4, "longitud": 120, "velocidad": 12},
+      {"origen": 2, "destino": 5, "longitud": 190, "velocidad": 19},
+      {"origen": 3, "destino": 5, "longitud": 130, "velocidad": 13},
+      {"origen": 4, "destino": 6, "longitud": 170, "velocidad": 17},
+      {"origen": 5, "destino": 6, "longitud": 150, "velocidad": 15},
+      {"origen": 5, "destino": 7, "longitud": 260, "velocidad": 13},
+      {"origen": 6, "destino": 7, "longitud": 180, "velocidad": 12}
+    ]
+  },
+  "unidadesEnemigas": {
+    "tanques": 3,
+    "camiones": 2,
+    "soldadosRobot": 8
+  },
+  "helicopteros": [
+    {
+      "id": "H1",
+      "posicionInicial": 6,
+      "velocidad": 50,
+      "costo": 150,
+      "usosMaximos": 4
+    }
+  ]
+}
