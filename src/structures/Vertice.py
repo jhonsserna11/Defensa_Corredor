@@ -32,6 +32,8 @@ class Vertice:
 
             if not math.isfinite(coordenada):
                 raise ValueError("Las coordenadas deben ser finitas")
+            if coordenada<=0:
+                raise ValueError(f"Las coordenadas del vertice {id} deben ser positivas")
 
         # Validate vertex type
         if not isinstance(tipo_vertice, TipoVertice):

@@ -5,6 +5,8 @@ class Grafo:
     def __init__(self, vertices: list[Vertice], arcos: list[Arco], clase_arcos):
         ids = []
         for i in range(0, len(vertices)):
+            if not isinstance(vertices[i], Vertice):
+                raise ValueError("Todos los objetos de la lista vertices deben ser tipo Vertice")
             if vertices[i].id in ids:
                 raise ValueError(f"El id del vertice en la posicion {i} está repetido")
             ids.append(vertices[i].id)

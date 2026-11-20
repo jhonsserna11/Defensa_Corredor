@@ -11,9 +11,15 @@ def validarJson(json: dict) -> bool:
         raise ValueError("El JSON debe tener el parametro nombre")
     if not isinstance(json["nombre"], str):
         raise ValueError("El parametro nombre debe ser tipo string")
+    if not json["nombre"].strip():
+        raise ValueError("El parametro nombre no puede estar vacio ni contener unicamente espacios")
+    if len(json["nombre"]) == 0:
+        raise ValueError("El parametro nombre no puede ser vacio")
 
     if "config" not in json:
         raise ValueError("El JSON debe tener el parametro config")
+    if not isinstance(json["config"], dict):
+        raise ValueError("El parametro config debe ser un diccionario")
     
     if "beta" not in json["config"]:
         raise ValueError("Debe existir el parametro beta dentro de combate")
@@ -36,7 +42,7 @@ def validarJson(json: dict) -> bool:
     
     if "K" not in json["config"]:
         raise ValueError("Debe existir el parametro K dentro de planificacion")
-    if json["config"]["K"] <= 0 or not isinstance(json["config"]["K"], int) or isinstance(json["config"]["K"], bool):
+    if not isinstance(json["config"]["K"], int) or isinstance(json["config"]["K"], bool) or json["config"]["K"] <= 0:
         raise ValueError("El parametro K debe ser entero positivo")
 
     if "D0" not in json["config"]:
@@ -65,9 +71,11 @@ def validarJson(json: dict) -> bool:
     if "presupuestoInicial" not in json:
          raise ValueError("El parametro presupuestoInicial debe existir en el json")
     if not isinstance(json["presupuestoInicial"], (float, int)) or isinstance(json["presupuestoInicial"], bool):
-         raise ValueError("El parametro puentePersonalRequerido debe ser numerico")
-    if json["presupuestoInicial"] <= 0:
-         raise ValueError("El parametro puentePersonalRequerido debe ser positivo")
+         raise ValueError("El parametro presupuestoInicial debe ser numerico")
+    if not math.isfinite(json["presupuestoInicial"]):
+        raise ValueError("El parametro presupuestoInicial debe ser finito")
+    if json["presupuestoInicial"] < 0:
+         raise ValueError("El parametro presupuestoInicial debe ser positivo")
 
     if "grafoElevado" not in json:
         raise ValueError("El parametro grafoElevado debe existir en el json")
@@ -89,9 +97,9 @@ def validarJson(json: dict) -> bool:
             raise ValueError(f"El vertice elevado {vertice["id"]} debe tener el parametro y (coordenada en y)")
         if "tipo" not in vertice:
             raise ValueError(f"El vertice elevado {vertice["id"]} debe tener el parametro tipo")
-        if vertice["tipo"] not in TipoVertice.values():
+        if vertice["tipo"] not in [tipo.value for tipo in TipoVertice]:
             raise ValueError(f"El parametro tipo del vertice elevado {vertice["id"]} debe ser un tipo válido")
-        if vertice["tipo"] == TipoVertice.CANDIDATO_TORRE:
+        if vertice["tipo"] == TipoVertice.CANDIDATO_TORRE.value:
             if "radioVigilancia" not in vertice:
                 raise ValueError("El vertice tipo candidato_torre debe tener el parametro radioVigilancia")
             if not isinstance(vertice["radioVigilancia"], (float, int)) or isinstance(vertice["radioVigilancia"], bool) or vertice["radioVigilancia"]<=0:
@@ -99,7 +107,7 @@ def validarJson(json: dict) -> bool:
 
             if "alturaTorre" not in vertice:
                 raise ValueError("El vertice tipo candidato_torre debe tener el parametro alturaTorre")
-            if not isinstance(vertice["alturaTorre"], (float, int)) or isinstance(vertice["alturaTorre"], bool) or vertice["alturaTorre"]<=0:
+            if not isinstance(vertice["alturaTorre"], (float, int)) or isinstance(vertice["alturaTorre"], bool) or vertice["alturaTorre"]<0:
                 raise ValueError(f"El parametro alturaTorre del vertice elevado {vertice["id"]} debe ser numerico positivo")
 
     if "arcos" not in json["grafoElevado"]:
@@ -111,10 +119,12 @@ def validarJson(json: dict) -> bool:
             raise ValueError("El contenido de la lista arcos de grafoElevado deben ser diccionarios")
         if "tipo" not in arco:
             raise ValueError("Todos los arcos del grafoElevado deben tener el parametro tipo")
+        if vertice["tipo"] != "camino" and vertice["tipo"] != "puente":
+            raise ValueError("Los arcos elevados solo pueden ser tipo camino o puente")
         if arco["tipo"] == "puente":
             if "resistenciaMaxima" not in arco:
                 raise ValueError("El parametro resistenciaMaxima debe existir en los arcos tipo puente")
-            if not isinstance(arco["resistenciaActual"], int) or isinstance(arco["resistenciaActual"], bool) or arco["resistenciaActual"]<=0:
+            if not isinstance(arco["resistenciaMaxima"], int) or isinstance(arco["resistenciaMaxima"], bool) or arco["resistenciaMaxima"]<=0:
                 raise ValueError("El parametro resistenciaMaxima debe ser entero positivo")
 
             if "resistenciaActual" not in arco:
@@ -123,7 +133,7 @@ def validarJson(json: dict) -> bool:
                 raise ValueError("El parametro resistenciaActual debe ser entero mayor o igual a cero")
 
             if arco["resistenciaActual"] > arco["resistenciaMaxima"]:
-                raise ValueError("El parametro resistenciaActual debe ser menor que la resistenciaMaxima")
+                raise ValueError("El parametro resistenciaActual debe ser menor o igual que la resistenciaMaxima")
         
         if "origen" not in arco:
             raise ValueError("Todos los arcos del grafoElevado deben tener el parametro origen")
@@ -167,7 +177,7 @@ def validarJson(json: dict) -> bool:
             raise ValueError(f"El vertice laberinto {vertice["id"]} debe tener el parametro y (coordenada en y)")
         if "tipo" not in vertice:
             raise ValueError(f"El vertice laberinto {vertice["id"]} debe tener el parametro tipo")
-        if vertice["tipo"] not in TipoVertice:
+        if vertice["tipo"] not in [tipo.value for tipo in TipoVertice]:
             raise ValueError(f"El parametro tipo del vertice laberinto {vertice["id"]} debe ser un tipo válido")
 
     if "arcos" not in json["grafoLaberinto"]:
@@ -218,6 +228,8 @@ def validarJson(json: dict) -> bool:
         raise ValueError("El parametro helicopteros debe ser tipo lista")
 
     for helicoptero in json["helicopteros"]:
+        if not isinstance(helicoptero, dict):
+            raise ValueError("Los parametros dentro de la lista helicopteros deben ser diccionarios")
         if "id" not in helicoptero:
             raise ValueError("El parametro id debe existir en todos los helicopteros")
         if "posicionInicial" not in helicoptero:
