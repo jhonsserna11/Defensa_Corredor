@@ -29,9 +29,9 @@ SimulationController.actualizar(dt)
 
 class SimulacionControlador:
 
-    def __init__(self, grafoElevado, grafoLaberinto):
-        self.grafoElevado = grafoElevado
-        self.grafoLaberinto = grafoLaberinto
+    def __init__(self, escenario):
+        self.grafoElevado = escenario.grafoElevado
+        self.grafoLaberinto = escenario.grafoLaberinto
 
     def actualizar(self, dt):
         pass

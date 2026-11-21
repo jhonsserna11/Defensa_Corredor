@@ -26,6 +26,7 @@ class PygameApp:
 
         # Scenario components
         self.escenario_controlador = escenario_controlador()
+        self.escenario = None
         self.controlador = None
         self.renderizado = None
 
@@ -34,9 +35,16 @@ class PygameApp:
         self.fuenteMensaje = pygame.font.SysFont("Arial", 20)
 
         self.botonCargar = pygame.Rect(0, 0, 260, 65)
-        self.mensajeEstado = "Select a JSON scenario to start."
+        self.mensajeEstado = "Selecciona un escenario JSON para iniciar."
 
-    def ejecutar(self):
+        self.modal = None
+        self.botonModal = None
+
+        self.fuenteModalTitulo = pygame.font.SysFont("Arial", 25, bold=True)
+        self.fuenteModalMensaje = pygame.font.SysFont("Arial", 18)
+        self.fuenteModalBoton = pygame.font.SysFont("Arial", 17, bold=True)
+
+    """ def ejecutar(self):
         while self.ejecutando:
             dt = self.reloj.tick(self.FPS) / 1000.0
 
@@ -51,9 +59,26 @@ class PygameApp:
 
             pygame.display.flip()
 
+        pygame.quit() """
+    def ejecutar(self):
+        while self.ejecutando:
+            dt = self.reloj.tick(self.FPS) / 1000.0
+
+            self._procesar_eventos()
+
+            if self.controlador is not None:
+                self.controlador.actualizar(dt)
+                self.renderizado.dibujar()
+            else:
+                self._dibujarPantallaInicial()
+
+            self._dibujarModal()
+
+            pygame.display.flip()
+
         pygame.quit()
 
-    def _procesar_eventos(self):
+    """ def _procesar_eventos(self):
         for evento in pygame.event.get():
 
             if evento.type == pygame.QUIT:
@@ -76,7 +101,45 @@ class PygameApp:
                 self.pantalla = pygame.display.get_surface()
 
                 if self.renderizado is not None:
+                    self.renderizado.pantalla = self.pantalla """
+    def _procesar_eventos(self):
+        for evento in pygame.event.get():
+
+            if evento.type == pygame.QUIT:
+                self.ejecutando = False
+
+            elif evento.type == pygame.VIDEORESIZE:
+                self.pantalla = pygame.display.get_surface()
+
+                if self.renderizado is not None:
                     self.renderizado.pantalla = self.pantalla
+
+            elif evento.type == pygame.MOUSEBUTTONDOWN:
+                if evento.button == 1:
+
+                    if self.modal is not None:
+                        if (
+                            self.botonModal is not None
+                            and self.botonModal.collidepoint(evento.pos)
+                        ):
+                            self.modal = None
+                        continue
+
+                    if self.renderizado is not None:
+                        self.renderizado.procesar_click(evento.pos)
+
+                    elif self.botonCargar.collidepoint(evento.pos):
+                        self._seleccionarEscenario()
+
+            elif evento.type == pygame.KEYDOWN:
+
+                if self.modal is not None:
+                    if evento.key in (pygame.K_ESCAPE, pygame.K_RETURN):
+                        self.modal = None
+                    continue
+
+                if evento.key == pygame.K_l:
+                    self._seleccionarEscenario()
 
     def _seleccionarEscenario(self):
         # Open the system file dialog
@@ -101,25 +164,27 @@ class PygameApp:
             escenario = self.escenario_controlador.cargarEscenario(rutaArchivo)
 
             # Initialize the new simulation and renderer
-            nuevoControlador = SimulacionControlador(
-                escenario["grafoElevado"],
-                escenario["grafoLaberinto"]
-            )
+            nuevoControlador = SimulacionControlador(escenario)
 
-            nuevoRenderizado = Renderizado(
-                self.pantalla,
-                escenario["grafoElevado"],
-                escenario["grafoLaberinto"]
-            )
+            nuevoRenderizado = Renderizado(self.pantalla, escenario.grafoElevado, escenario.grafoLaberinto)
 
             # Update the application only after successful construction
+            self.escenario = escenario
             self.controlador = nuevoControlador
             self.renderizado = nuevoRenderizado
 
-            self.mensajeEstado = "Scenario loaded successfully."
+            self.modal = {
+                "titulo": "Escenario cargado",
+                "mensaje": "El escenario se ha cargado correctamente.",
+                "tipo": "exito"
+            }
 
         except Exception as error:
-            self.mensajeEstado = f"Scenario loading failed: {error}"
+            self.modal = {
+                "titulo": "Error al cargar el escenario",
+                "mensaje": str(error),
+                "tipo": "error"
+            }
 
     def _dibujarPantallaInicial(self):
         self.pantalla.fill((25, 30, 40))
@@ -193,3 +258,128 @@ class PygameApp:
 
         pygame.draw.rect(self.pantalla, (35, 35, 35), fondo, border_radius=5)
         self.pantalla.blit(mensaje, (20, 16))
+
+    def _dibujarModal(self):
+        if self.modal is None:
+            return
+
+        ancho, alto = self.pantalla.get_size()
+
+        # Draw a translucent overlay over the application.
+        superposicion = pygame.Surface(
+            (ancho, alto),
+            pygame.SRCALPHA
+        )
+        superposicion.fill((0, 0, 0, 165))
+        self.pantalla.blit(superposicion, (0, 0))
+
+        # Define the modal window.
+        ancho_modal = min(560, ancho - 40)
+        alto_modal = 230
+
+        ventana = pygame.Rect(
+            0, 0,
+            ancho_modal,
+            alto_modal
+        )
+        ventana.center = (ancho // 2, alto // 2)
+
+        color_acento = (
+            (75, 190, 125)
+            if self.modal["tipo"] == "exito"
+            else (220, 85, 85)
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            (34, 39, 50),
+            ventana,
+            border_radius=12
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            color_acento,
+            ventana,
+            2,
+            border_radius=12
+        )
+
+        # Draw the title.
+        titulo = self.fuenteModalTitulo.render(
+            self.modal["titulo"],
+            True,
+            color_acento
+        )
+
+        rect_titulo = titulo.get_rect(
+            center=(ventana.centerx, ventana.y + 45)
+        )
+
+        self.pantalla.blit(titulo, rect_titulo)
+
+        # Wrap the message to fit inside the modal.
+        palabras = self.modal["mensaje"].split()
+        lineas = []
+        linea_actual = ""
+
+        ancho_texto = ancho_modal - 70
+
+        for palabra in palabras:
+            prueba = f"{linea_actual} {palabra}".strip()
+
+            if self.fuenteModalMensaje.size(prueba)[0] <= ancho_texto:
+                linea_actual = prueba
+            else:
+                if linea_actual:
+                    lineas.append(linea_actual)
+                linea_actual = palabra
+
+        if linea_actual:
+            lineas.append(linea_actual)
+
+        # Draw the message lines.
+        for i, linea in enumerate(lineas):
+            texto = self.fuenteModalMensaje.render(
+                linea,
+                True,
+                (220, 220, 220)
+            )
+
+            rect_texto = texto.get_rect(
+                center=(
+                    ventana.centerx,
+                    ventana.y + 105 + i * 25
+                )
+            )
+
+            self.pantalla.blit(texto, rect_texto)
+
+        # Draw the confirmation button.
+        self.botonModal = pygame.Rect(
+            0, 0,
+            130, 40
+        )
+        self.botonModal.center = (
+            ventana.centerx,
+            ventana.bottom - 35
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            color_acento,
+            self.botonModal,
+            border_radius=7
+        )
+
+        texto_boton = self.fuenteModalBoton.render(
+            "Aceptar",
+            True,
+            (255, 255, 255)
+        )
+
+        rect_boton = texto_boton.get_rect(
+            center=self.botonModal.center
+        )
+
+        self.pantalla.blit(texto_boton, rect_boton)

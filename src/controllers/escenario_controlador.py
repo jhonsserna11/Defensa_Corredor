@@ -5,12 +5,15 @@ from src.services.validarJson import validarJson
 from src.services.construirObjetosEscenario import construirObjetosEscenario
 from src.services.construirGrafos import construirGrafos
 
+from src.structures.Vertice import TipoVertice
+from src.domain.Escenario import Escenario
+
 
 """
 Controls the scenario loading process.
 
-Reads the JSON file, validates its contents, builds the scenario objects,
-and constructs both graphs to make them available to the application.
+Reads and validates a JSON file, builds the scenario objects
+and graphs, and creates an Escenario instance.
 """
 
 class escenario_controlador:
@@ -29,10 +32,20 @@ class escenario_controlador:
         # Construct both graphs
         grafoElevado, grafoLaberinto = construirGrafos(verticesElevado, arcosElevado, verticesLaberinto, arcosLaberinto)
 
+        idBase = idEntrada = idSalida = None
+
+        for vertice in verticesElevado:
+            if vertice.tipo == TipoVertice.BASE:
+                idBase = vertice.id
+
+        for vertice in verticesLaberinto:
+            if vertice.tipo == TipoVertice.ENTRADA:
+                idEntrada = vertice.id
+            elif vertice.tipo == TipoVertice.SALIDA:
+                idSalida = vertice.id
+
+        escenario = Escenario(datos["nombre"], grafoElevado, grafoLaberinto, datos["config"], idBase, idEntrada, idSalida, datos["presupuestoInicial"], datos["unidadesEnemigas"], datos["helicopteros"])
+
         # Return the loaded scenario
-        return {
-            "datos": datos,
-            "grafoElevado": grafoElevado,
-            "grafoLaberinto": grafoLaberinto
-        }
+        return escenario
 

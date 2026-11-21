@@ -74,7 +74,8 @@ class Torre:
         if any(actual.id == soldado.id for actual in self.__soldados_actuales):
             raise ValueError("El soldado ya pertenece a esta torre")
 
-        if self.obtener_espacios_disponibles() <= 0:
-            raise ValueError("La torre no tiene espacios disponibles")
+        if self.reservas<=0:
+            raise ValueError("El soldado no puede agregarse a la torre porque no hay reservas")
 
         self.__soldados_actuales.append(soldado)
+        self.__reservas -= 1

@@ -282,7 +282,7 @@ class Renderizado:
         )
 
         self._texto(
-            "P. TARDO",
+            "Escenario",
             20, 30,
             (245, 190, 60),
             self.fuente

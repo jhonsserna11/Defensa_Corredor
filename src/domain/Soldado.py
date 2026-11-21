@@ -1,13 +1,23 @@
-from src.domain.Torre import Torre
+from typing import TYPE_CHECKING
 from src.structures.Vertice import Vertice
+
+if TYPE_CHECKING:
+    from src.domain.Torre import Torre
 
 import math
 from enum import Enum
 
 class EspecialidadSoldado(Enum):
-    INFANTERIA = "infanteria"
-    FRANCOTIRADOR = "francotirador"
-    ARTILLERO = "artillero"
+    INFANTERIA = (100, 10, 5, 1)
+    FRANCOTIRADOR = (300, 50, 20, 0.5)
+    ARTILLERO = (500, 100, 15, 0.2)
+
+    def __init__(self, costo, danio, alcance_base, frecuencia):
+        self.costo = costo
+        self.danio = danio
+        self.alcance_base = alcance_base
+        self.frecuencia = frecuencia
+        
 
 class EstadoSoldado(Enum):
     BASE = "base"
@@ -38,7 +48,8 @@ class Soldado():
     def especialidad(self):
         return self.__especialidad
 
-    def iniciar_transito(self, torre: Torre):
+    def iniciar_transito(self, torre: "Torre"):
+        from src.domain.Torre import Torre
         if not isinstance(torre, Torre):
             raise ValueError(f"No se puede iniciar_transito del soldado {self.id} sin una torre tipo Torre")
         if self.estado is not EstadoSoldado.BASE:
@@ -54,6 +65,7 @@ class Soldado():
         if self.torre_asignada is None:
             raise ValueError(f"Para que el soldado {self.id} llegue a una torre debe tener una torre_asignada")
         self.estado = EstadoSoldado.TORRE
+        self.ubicacion_actual = self.torre_asignada.vertice
 
     def registrar_ataque(self, instante: int|float):
         if self.estado is not EstadoSoldado.TORRE:
