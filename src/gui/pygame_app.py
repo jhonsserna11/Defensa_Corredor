@@ -44,22 +44,6 @@ class PygameApp:
         self.fuenteModalMensaje = pygame.font.SysFont("Arial", 18)
         self.fuenteModalBoton = pygame.font.SysFont("Arial", 17, bold=True)
 
-    """ def ejecutar(self):
-        while self.ejecutando:
-            dt = self.reloj.tick(self.FPS) / 1000.0
-
-            self._procesar_eventos()
-
-            if self.controlador is not None:
-                self.controlador.actualizar(dt)
-                self.renderizado.dibujar()
-                self._dibujarMensajeEstado()
-            else:
-                self._dibujarPantallaInicial()
-
-            pygame.display.flip()
-
-        pygame.quit() """
     def ejecutar(self):
         while self.ejecutando:
             dt = self.reloj.tick(self.FPS) / 1000.0
@@ -78,30 +62,6 @@ class PygameApp:
 
         pygame.quit()
 
-    """ def _procesar_eventos(self):
-        for evento in pygame.event.get():
-
-            if evento.type == pygame.QUIT:
-                self.ejecutando = False
-
-            elif evento.type == pygame.MOUSEBUTTONDOWN:
-                if evento.button == 1:
-
-                    if self.renderizado is not None:
-                        self.renderizado.procesar_click(evento.pos)
-
-                    elif self.botonCargar.collidepoint(evento.pos):
-                        self._seleccionarEscenario()
-
-            elif evento.type == pygame.KEYDOWN:
-                if evento.key == pygame.K_l:
-                    self._seleccionarEscenario()
-
-            elif evento.type == pygame.VIDEORESIZE:
-                self.pantalla = pygame.display.get_surface()
-
-                if self.renderizado is not None:
-                    self.renderizado.pantalla = self.pantalla """
     def _procesar_eventos(self):
         for evento in pygame.event.get():
 
@@ -126,7 +86,16 @@ class PygameApp:
                         continue
 
                     if self.renderizado is not None:
-                        self.renderizado.procesar_click(evento.pos)
+                        accion = self.renderizado.procesar_click(evento.pos)
+
+                        if accion == "calcular_planificacion":
+                            self.controlador.calcularPlanificacion()
+
+                            self.renderizado.actualizarPlanificacion(
+                                self.controlador.arbolMinimo,
+                                self.controlador.torresElegidas,
+                                self.controlador.corredoresCubiertos
+                            )
 
                     elif self.botonCargar.collidepoint(evento.pos):
                         self._seleccionarEscenario()

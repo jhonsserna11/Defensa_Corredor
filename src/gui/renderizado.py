@@ -37,14 +37,21 @@ class Renderizado:
         self.fuente_secundaria = pygame.font.SysFont("Arial", 16)
         self.fuente_pesos = pygame.font.SysFont("Arial", 13)
 
+        self.arbolMinimo = None
+        self.torresElegidas = None
+        self.corredoresCubiertos = None
+
+        self.botonCalcularPlanificacion = pygame.Rect(0, 0, 250, 45)
+
         self.vista_actual = "2d"
 
         self.opciones_menu = {
             "2d": pygame.Rect(10, 115, 180, 45),
             "isometrica": pygame.Rect(10, 170, 180, 45),
-            "unidades": pygame.Rect(10, 245, 180, 45),
-            "rutas": pygame.Rect(10, 300, 180, 45),
-            "resultados": pygame.Rect(10, 355, 180, 45)
+            "planificacion": pygame.Rect(10, 245, 180, 45),
+            "unidades": pygame.Rect(10, 300, 180, 45),
+            "rutas": pygame.Rect(10, 355, 180, 45),
+            "resultados": pygame.Rect(10, 410, 180, 45)
         }
 
 
@@ -72,36 +79,34 @@ class Renderizado:
         )
 
         if self.vista_actual == "2d":
-
             self._dibujar_vista_2d(area)
 
         elif self.vista_actual == "isometrica":
-
             self._dibujar_vista_isometrica(area)
 
-        elif self.vista_actual == "unidades":
+        elif self.vista_actual == "planificacion":
+            self._dibujar_planificacion(area)
 
-            self._dibujar_apartado_pendiente(
-                area, "Unidades"
-            )
+        elif self.vista_actual == "unidades":
+            self._dibujar_unidades()
 
         elif self.vista_actual == "rutas":
-
-            self._dibujar_apartado_pendiente(
-                area, "Rutas"
-            )
+            self._dibujar_rutas()
 
         elif self.vista_actual == "resultados":
-
-            self._dibujar_apartado_pendiente(
-                area, "Resultados"
-            )
+            self._dibujar_resultados()
 
     
-    def _dibujar_grafo(self, grafo, panel):
+    def _dibujar_grafo(self, grafo, panel, arcos_destacados=None, vertices_destacados=None, color_destacado=(245, 190, 60)):
 
         vertices = grafo.obtenerVertices()
         arcos = grafo.obtenerArcos()
+
+        ids_arcos_destacados = {
+            id(arco) for arco in (arcos_destacados or [])
+        }
+
+        ids_vertices_destacados = set(vertices_destacados or [])
 
         if not vertices:
             return
@@ -127,11 +132,14 @@ class Renderizado:
 
             es_puente = isinstance(arco, Puente)
 
-            color = (
-                self.COLOR_PUENTE
-                if es_puente
-                else self.COLOR_ARCO
-            )
+            if id(arco) in ids_arcos_destacados:
+                color = (color_destacado)
+            else:
+                color = (
+                    self.COLOR_PUENTE
+                    if es_puente
+                    else self.COLOR_ARCO
+                )
 
             pygame.draw.line(
                 self.pantalla,
@@ -163,6 +171,15 @@ class Renderizado:
         for vertice in vertices:
 
             posicion = posiciones[vertice.id]
+
+            if vertice.id in ids_vertices_destacados:
+                pygame.draw.circle(
+                    self.pantalla,
+                    (245, 190, 60),
+                    posicion,
+                    self.RADIO_VERTICE + 5,
+                    3
+                )
 
             color = self.COLORES_VERTICES.get(
                 vertice.tipo, self.GRIS
@@ -263,12 +280,14 @@ class Renderizado:
 
     
     def procesar_click(self, posicion):
-
         for opcion, rectangulo in self.opciones_menu.items():
 
             if rectangulo.collidepoint(posicion):
                 self.vista_actual = opcion
                 return
+
+        if (self.vista_actual == "planificacion" and self.botonCalcularPlanificacion.collidepoint(posicion)):
+            return "calcular_planificacion"
 
 
     def _dibujar_menu(self):
@@ -298,6 +317,7 @@ class Renderizado:
         etiquetas = {
             "2d": "Grafos 2D",
             "isometrica": "Vista isometrica",
+            "planificacion": "Planificación",
             "unidades": "Unidades",
             "rutas": "Rutas",
             "resultados": "Resultados"
@@ -420,8 +440,20 @@ class Renderizado:
             self.fuente_secundaria
         )
 
-        self._dibujar_grafo(self.grafoElevado, rect_ge)
-        self._dibujar_grafo(self.grafoLaberinto, rect_gm)
+        self._dibujar_grafo(
+            self.grafoElevado,
+            rect_ge,
+            arcos_destacados=self.arbolMinimo,
+            vertices_destacados=self.torresElegidas,
+            color_destacado=(245, 190, 60)
+        )
+
+        self._dibujar_grafo(
+            self.grafoLaberinto,
+            rect_gm,
+            arcos_destacados=self.corredoresCubiertos,
+            color_destacado=(65, 190, 130)
+        )
 
     
     def _dibujar_vista_isometrica(self, area):
@@ -564,20 +596,31 @@ class Renderizado:
         self._dibujar_grafo_isometrico(
             self.grafoElevado,
             proyectar,
-            0
+            0,
+            arcos_destacados=self.arbolMinimo,
+            vertices_destacados=self.torresElegidas,
+            color_destacado=(245, 190, 60)
         )
 
         self._dibujar_grafo_isometrico(
             self.grafoLaberinto,
             proyectar,
-            separacion_niveles
+            separacion_niveles,
+            arcos_destacados=self.corredoresCubiertos,
+            color_destacado=(65, 190, 130)
         )
 
 
-    def _dibujar_grafo_isometrico(self, grafo, proyectar, nivel):
+    def _dibujar_grafo_isometrico(self, grafo, proyectar, nivel, arcos_destacados=None, vertices_destacados=None, color_destacado=(245, 190, 60)):
 
         vertices = grafo.obtenerVertices()
         arcos = grafo.obtenerArcos()
+
+        ids_arcos_destacados = {
+            id(arco) for arco in (arcos_destacados or [])
+        }
+
+        ids_vertices_destacados = set(vertices_destacados or [])
 
         posiciones = {}
 
@@ -599,11 +642,14 @@ class Renderizado:
 
             es_puente = isinstance(arco, Puente)
 
-            color = (
-                self.COLOR_PUENTE
-                if es_puente
-                else self.COLOR_ARCO
-            )
+            if id(arco) in ids_arcos_destacados:
+                color = (color_destacado)
+            else:
+                color = (
+                    self.COLOR_PUENTE
+                    if es_puente
+                    else self.COLOR_ARCO
+                )
 
             pygame.draw.line(
                 self.pantalla,
@@ -635,6 +681,15 @@ class Renderizado:
 
             posicion = posiciones[vertice.id]
 
+            if vertice.id in ids_vertices_destacados:
+                pygame.draw.circle(
+                    self.pantalla,
+                    (245, 190, 60),
+                    posicion,
+                    self.RADIO_VERTICE + 5,
+                    3
+                )
+
             color = self.COLORES_VERTICES.get(
                 vertice.tipo,
                 self.GRIS
@@ -665,3 +720,118 @@ class Renderizado:
                 etiqueta,
                 (posicion[0] + 15, posicion[1] - 10)
             )
+
+    def actualizarPlanificacion(self, arbolMinimo, torresElegidas, corredoresCubiertos):
+        self.arbolMinimo = arbolMinimo
+        self.torresElegidas = torresElegidas
+        self.corredoresCubiertos = corredoresCubiertos
+
+    
+    def _dibujar_planificacion(self, area):
+        self._texto(
+            "Planificación defensiva",
+            area.x + 30,
+            area.y + 30,
+            self.BLANCO,
+            self.fuente
+        )
+
+        # Planning calculation button
+        self.botonCalcularPlanificacion = pygame.Rect(
+            area.x + 30,
+            area.y + 350,
+            260,
+            48
+        )
+
+        color_boton = (
+            (75, 145, 210)
+            if self.botonCalcularPlanificacion.collidepoint(pygame.mouse.get_pos())
+            else (55, 115, 180)
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            color_boton,
+            self.botonCalcularPlanificacion,
+            border_radius=8
+        )
+
+        texto_boton = (
+            "Calcular planificación"
+            if self.arbolMinimo is None
+            else "Recalcular planificación"
+        )
+
+        superficie_texto = self.fuente_secundaria.render(
+            texto_boton,
+            True,
+            self.BLANCO
+        )
+
+        rect_texto = superficie_texto.get_rect(
+            center=self.botonCalcularPlanificacion.center
+        )
+
+        self.pantalla.blit(superficie_texto, rect_texto)
+
+        if self.arbolMinimo is None:
+            self._texto(
+                "La planificación aún no ha sido calculada.",
+                area.x + 30,
+                area.y + 90,
+                self.GRIS,
+                self.fuente_secundaria
+            )
+            return
+
+        total_arcos = len(self.arbolMinimo)
+        total_torres = len(self.torresElegidas)
+        total_cubiertos = len(self.corredoresCubiertos)
+        total_corredores = len(self.grafoLaberinto.obtenerArcos())
+
+        porcentaje = (
+            total_cubiertos / total_corredores * 100
+            if total_corredores > 0
+            else 0
+        )
+
+        self._texto(
+            f"Arcos del árbol mínimo: {total_arcos}",
+            area.x + 30,
+            area.y + 100,
+            self.BLANCO,
+            self.fuente_secundaria
+        )
+
+        self._texto(
+            f"Torres seleccionadas: {total_torres}",
+            area.x + 30,
+            area.y + 145,
+            self.BLANCO,
+            self.fuente_secundaria
+        )
+
+        self._texto(
+            f"Identificadores: {', '.join(map(str, self.torresElegidas))}",
+            area.x + 30,
+            area.y + 190,
+            self.BLANCO,
+            self.fuente_secundaria
+        )
+
+        self._texto(
+            f"Corredores cubiertos: {total_cubiertos}/{total_corredores}",
+            area.x + 30,
+            area.y + 235,
+            self.BLANCO,
+            self.fuente_secundaria
+        )
+
+        self._texto(
+            f"Cobertura: {porcentaje:.1f}%",
+            area.x + 30,
+            area.y + 280,
+            (65, 190, 130),
+            self.fuente_secundaria
+        )

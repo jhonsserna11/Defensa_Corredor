@@ -1,3 +1,4 @@
+from src.services.planificarPosicionesDefensivas import planificarPosicionesDefensivas
 """ 
 SimulationController.actualizar(dt)
 
@@ -29,9 +30,37 @@ SimulationController.actualizar(dt)
 
 class SimulacionControlador:
 
-    def __init__(self, escenario):
-        self.grafoElevado = escenario.grafoElevado
-        self.grafoLaberinto = escenario.grafoLaberinto
+   def __init__(self, escenario):
+      self.escenario = escenario
+      self.grafoElevado = escenario.grafoElevado
+      self.grafoLaberinto = escenario.grafoLaberinto
 
-    def actualizar(self, dt):
-        pass
+      self.arbolMinimo = None
+      self.torresElegidas = None
+      self.corredoresCubiertos = None
+
+      self.planificacionRealizada = False
+
+   def calcularPlanificacion(self):
+      """
+      Calculates the defensive tower distribution and stores its results.
+      """
+      base = self.grafoElevado.obtenerVertice(self.escenario.idBase)
+
+      arbolMinimo, torresElegidas, corredoresCubiertos = (
+         planificarPosicionesDefensivas(
+               self.grafoElevado,
+               self.grafoLaberinto,
+               base,
+               self.escenario.k,
+               self.escenario.d0
+         )
+      )
+
+      self.arbolMinimo = arbolMinimo
+      self.torresElegidas = torresElegidas
+      self.corredoresCubiertos = corredoresCubiertos
+      self.planificacionRealizada = True
+
+   def actualizar(self, dt):
+      pass

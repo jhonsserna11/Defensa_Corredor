@@ -57,6 +57,10 @@ class Escenario():
         self.grafoElevado = grafoElevado
         self.grafoLaberinto = grafoLaberinto
 
+        self.idBase = idBase
+        self.idEntrada = idEntrada
+        self.idSalida = idSalida
+
         self.alpha = configuracion["alpha"]
         self.beta = configuracion["beta"]
         self.k = configuracion["K"]
