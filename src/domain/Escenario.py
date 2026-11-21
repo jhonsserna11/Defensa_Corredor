@@ -9,9 +9,9 @@ Represents a loaded scenario.
 Stores both graphs, the initial configuration, and the
 information required to initialize a simulation.
 """
-
+"""Stores the initial configuration, graphs, and parameters of a battle scenario."""
 class Escenario():
-    def __init__(self, nombre: str, grafoElevado: Grafo, grafoLaberinto: Grafo, configuracion: dict, idBase: int, idEntrada: int, idSalida: int, presupuestoInicial: float|int, unidadesEnemigas: dict, helicopteros: list):
+    def __init__(self, nombre: str, grafoElevado: Grafo, grafoLaberinto: Grafo, configuracion: dict, idBase: int, idEntrada: int, idSalida: int, presupuestoInicial: float|int, unidadesEnemigas: dict, helicopteros: list, alturasTorres):
         if not isinstance(nombre, str):
             raise ValueError("El nombre del escenario debe ser tipo string")
         if not isinstance(grafoElevado, Grafo):
@@ -45,7 +45,7 @@ class Escenario():
         if idEntrada == idSalida:
             raise ValueError("El idEntrada no puede ser igual a idSalida")
         
-        if not isinstance(presupuestoInicial, (float, int)) or isinstance(presupuestoInicial, bool) or not math.isfinite(presupuestoInicial) or presupuestoInicial<=0:
+        if not isinstance(presupuestoInicial, (float, int)) or isinstance(presupuestoInicial, bool) or not math.isfinite(presupuestoInicial) or presupuestoInicial<0:
             raise ValueError("El presupuesto inicial debe ser numérico positivo y finito")
         if not isinstance(unidadesEnemigas, dict):
             raise ValueError("Las unidades enemigas debe ser tipo diccionario")
@@ -71,3 +71,4 @@ class Escenario():
 
         self.unidadesEnemigas = unidadesEnemigas
         self.helicopteros = helicopteros
+        self.alturasTorres = alturasTorres

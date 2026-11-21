@@ -27,7 +27,7 @@ class escenario_controlador:
         validarJson(datos)
 
         # Build the scenario objects
-        verticesElevado, arcosElevado, verticesLaberinto, arcosLaberinto = construirObjetosEscenario(datos)
+        verticesElevado, arcosElevado, verticesLaberinto, arcosLaberinto, alturasTorres = construirObjetosEscenario(datos)
 
         # Construct both graphs
         grafoElevado, grafoLaberinto = construirGrafos(verticesElevado, arcosElevado, verticesLaberinto, arcosLaberinto)
@@ -44,7 +44,7 @@ class escenario_controlador:
             elif vertice.tipo == TipoVertice.SALIDA:
                 idSalida = vertice.id
 
-        escenario = Escenario(datos["nombre"], grafoElevado, grafoLaberinto, datos["config"], idBase, idEntrada, idSalida, datos["presupuestoInicial"], datos["unidadesEnemigas"], datos["helicopteros"])
+        escenario = Escenario(datos["nombre"], grafoElevado, grafoLaberinto, datos["config"], idBase, idEntrada, idSalida, datos["presupuestoInicial"], datos["unidadesEnemigas"], datos["helicopteros"], alturasTorres)
 
         # Return the loaded scenario
         return escenario

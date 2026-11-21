@@ -97,7 +97,28 @@ class PygameApp:
                                 self.controlador.corredoresCubiertos
                             )
 
-                    elif self.botonCargar.collidepoint(evento.pos):
+                        elif accion == "iniciar_batalla":
+                            try:
+                                self.controlador.iniciarBatalla()
+
+                                self.renderizado.actualizarEstadoBatalla(
+                                    self.controlador.estadoBatalla
+                                )
+
+                                self.modal = {
+                                    "titulo": "Batalla inicializada",
+                                    "mensaje": "La batalla se ha inicializado correctamente.",
+                                    "tipo": "exito"
+                                }
+
+                            except Exception as error:
+                                self.modal = {
+                                    "titulo": "Error al iniciar la batalla",
+                                    "mensaje": str(error),
+                                    "tipo": "error"
+                                }
+
+                    if self.botonCargar.collidepoint(evento.pos):
                         self._seleccionarEscenario()
 
             elif evento.type == pygame.KEYDOWN:

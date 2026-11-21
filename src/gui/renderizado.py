@@ -1,8 +1,11 @@
 
 import pygame
+from pathlib import Path
 
 from src.structures.Vertice import TipoVertice
 from src.structures.Puente import Puente
+
+from src.gui.renderizarArbolMinimo import RenderizarArbolMinimo
 
 
 class Renderizado:
@@ -23,8 +26,9 @@ class Renderizado:
         TipoVertice.SALIDA: (220, 75, 75)
     }
 
-    COLOR_ARCO = (110, 120, 140)
-    COLOR_PUENTE = (220, 145, 65)
+    COLOR_ARCO_ELEVADO = (105, 139, 174)
+    COLOR_ARCO_LABERINTO = (105, 155, 119)
+    COLOR_PUENTE = (150, 105, 70)
 
     RADIO_VERTICE = 12
 
@@ -41,7 +45,10 @@ class Renderizado:
         self.torresElegidas = None
         self.corredoresCubiertos = None
 
+        self.estadoBatalla = None
+
         self.botonCalcularPlanificacion = pygame.Rect(0, 0, 250, 45)
+        self.botonIniciarBatalla = pygame.Rect(0, 0, 250, 45)
 
         self.vista_actual = "2d"
 
@@ -53,6 +60,28 @@ class Renderizado:
             "rutas": pygame.Rect(10, 355, 180, 45),
             "resultados": pygame.Rect(10, 410, 180, 45)
         }
+
+        self.renderizadorArbol = RenderizarArbolMinimo(pantalla)
+
+        # Load tower sprite while preserving transparency.
+        rutaTorre = (
+            Path(__file__).resolve().parent.parent/ "assets"/ "images"/ "torre.png"
+        )
+
+        imagenOriginal = pygame.image.load(str(rutaTorre)).convert_alpha()
+
+        ancho, alto = imagenOriginal.get_size()
+        factor = 72 / max(ancho, alto)
+
+        nuevoTamano = (
+            int(ancho * factor),
+            int(alto * factor)
+        )
+
+        self.imagenTorre = pygame.transform.smoothscale(
+            imagenOriginal,
+            nuevoTamano
+        )
 
 
     def dibujar(self):
@@ -97,7 +126,7 @@ class Renderizado:
             self._dibujar_resultados()
 
     
-    def _dibujar_grafo(self, grafo, panel, arcos_destacados=None, vertices_destacados=None, color_destacado=(245, 190, 60)):
+    def _dibujar_grafo(self, grafo, tipoGrafo: str, panel, arcos_destacados=None, vertices_destacados=None, color_destacado=(245, 190, 60)):
 
         vertices = grafo.obtenerVertices()
         arcos = grafo.obtenerArcos()
@@ -111,7 +140,6 @@ class Renderizado:
         if not vertices:
             return
 
-        # Área disponible para representar los vértices
         area = pygame.Rect(
             panel.x + 30,
             panel.y + 100,
@@ -121,7 +149,6 @@ class Renderizado:
 
         posiciones = self._calcular_posiciones(vertices, area)
 
-        # Primero dibujamos las aristas
         for arco in arcos:
 
             v1 = arco.vertices[0]
@@ -134,12 +161,14 @@ class Renderizado:
 
             if id(arco) in ids_arcos_destacados:
                 color = (color_destacado)
-            else:
+            elif tipoGrafo == "elevado":
                 color = (
                     self.COLOR_PUENTE
                     if es_puente
-                    else self.COLOR_ARCO
+                    else self.COLOR_ARCO_ELEVADO
                 )
+            elif tipoGrafo == "laberinto":
+                color = (self.COLOR_ARCO_LABERINTO)
 
             pygame.draw.line(
                 self.pantalla,
@@ -149,7 +178,6 @@ class Renderizado:
                 3
             )
 
-            # Etiqueta del arco
             texto_peso = self._obtener_etiqueta_arco(arco)
 
             punto_medio = (
@@ -167,19 +195,10 @@ class Renderizado:
 
             self.pantalla.blit(superficie, rect_texto)
 
-        # Después dibujamos los vértices
+
         for vertice in vertices:
 
             posicion = posiciones[vertice.id]
-
-            if vertice.id in ids_vertices_destacados:
-                pygame.draw.circle(
-                    self.pantalla,
-                    (245, 190, 60),
-                    posicion,
-                    self.RADIO_VERTICE + 5,
-                    3
-                )
 
             color = self.COLORES_VERTICES.get(
                 vertice.tipo, self.GRIS
@@ -199,6 +218,18 @@ class Renderizado:
                 self.RADIO_VERTICE,
                 2
             )
+
+            if (tipoGrafo == "elevado" and self.estadoBatalla is not None and vertice.id in self.estadoBatalla.torres):
+                self._dibujar_torre(posicion)
+
+            if vertice.id in ids_vertices_destacados:
+                pygame.draw.circle(
+                    self.pantalla,
+                    (245, 190, 60),
+                    posicion,
+                    self.RADIO_VERTICE + 5,
+                    3
+                )
 
             etiqueta = self.fuente_secundaria.render(
                 str(vertice.id), True, self.BLANCO
@@ -288,6 +319,8 @@ class Renderizado:
 
         if (self.vista_actual == "planificacion" and self.botonCalcularPlanificacion.collidepoint(posicion)):
             return "calcular_planificacion"
+        if (self.vista_actual == "planificacion" and self.arbolMinimo is not None and self.botonIniciarBatalla.collidepoint(posicion)):
+            return "iniciar_batalla"
 
 
     def _dibujar_menu(self):
@@ -442,17 +475,19 @@ class Renderizado:
 
         self._dibujar_grafo(
             self.grafoElevado,
+            "elevado",
             rect_ge,
             arcos_destacados=self.arbolMinimo,
             vertices_destacados=self.torresElegidas,
-            color_destacado=(245, 190, 60)
+            color_destacado=(245, 190, 60),
         )
 
         self._dibujar_grafo(
             self.grafoLaberinto,
+            "laberinto",
             rect_gm,
             arcos_destacados=self.corredoresCubiertos,
-            color_destacado=(65, 190, 130)
+            color_destacado=(70, 210, 190)
         )
 
     
@@ -528,26 +563,24 @@ class Renderizado:
             return int(pantalla_x), int(pantalla_y)
 
         # Dibujar los planos
+        esquinas_gm = [
+            proyectar(x, y, separacion_niveles)
+            for x, y in esquinas
+        ]
         esquinas_ge = [
             proyectar(x, y, 0)
             for x, y in esquinas
         ]
 
-        esquinas_gm = [
-            proyectar(x, y, separacion_niveles)
-            for x, y in esquinas
-        ]
-
-        pygame.draw.polygon(
-            self.pantalla,
-            (42, 65, 85),
-            esquinas_ge
-        )
-
         pygame.draw.polygon(
             self.pantalla,
             (35, 65, 55),
             esquinas_gm
+        )
+        pygame.draw.polygon(
+            self.pantalla,
+            (42, 65, 85),
+            esquinas_ge
         )
 
         # Conectar las cuatro esquinas de ambos planos
@@ -594,7 +627,16 @@ class Renderizado:
 
         # Dibujar ambos grafos con la misma proyección
         self._dibujar_grafo_isometrico(
+            self.grafoLaberinto,
+            "laberinto",
+            proyectar,
+            separacion_niveles,
+            arcos_destacados=self.corredoresCubiertos,
+            color_destacado=(70, 210, 190)
+        )
+        self._dibujar_grafo_isometrico(
             self.grafoElevado,
+            "elevado",
             proyectar,
             0,
             arcos_destacados=self.arbolMinimo,
@@ -602,16 +644,8 @@ class Renderizado:
             color_destacado=(245, 190, 60)
         )
 
-        self._dibujar_grafo_isometrico(
-            self.grafoLaberinto,
-            proyectar,
-            separacion_niveles,
-            arcos_destacados=self.corredoresCubiertos,
-            color_destacado=(65, 190, 130)
-        )
 
-
-    def _dibujar_grafo_isometrico(self, grafo, proyectar, nivel, arcos_destacados=None, vertices_destacados=None, color_destacado=(245, 190, 60)):
+    def _dibujar_grafo_isometrico(self, grafo, tipoGrafo, proyectar, nivel, arcos_destacados=None, vertices_destacados=None, color_destacado=(245, 190, 60)):
 
         vertices = grafo.obtenerVertices()
         arcos = grafo.obtenerArcos()
@@ -631,7 +665,6 @@ class Renderizado:
                 nivel
             )
 
-        # Primero las aristas
         for arco in arcos:
 
             v1 = arco.vertices[0]
@@ -644,12 +677,14 @@ class Renderizado:
 
             if id(arco) in ids_arcos_destacados:
                 color = (color_destacado)
-            else:
+            elif tipoGrafo == "elevado":
                 color = (
                     self.COLOR_PUENTE
                     if es_puente
-                    else self.COLOR_ARCO
+                    else self.COLOR_ARCO_ELEVADO
                 )
+            elif tipoGrafo == "laberinto":
+                color = (self.COLOR_ARCO_LABERINTO)
 
             pygame.draw.line(
                 self.pantalla,
@@ -675,20 +710,10 @@ class Renderizado:
             rect = superficie.get_rect(center=punto_medio)
 
             self.pantalla.blit(superficie, rect)
-
-        # Después los vértices
+            
         for vertice in vertices:
 
             posicion = posiciones[vertice.id]
-
-            if vertice.id in ids_vertices_destacados:
-                pygame.draw.circle(
-                    self.pantalla,
-                    (245, 190, 60),
-                    posicion,
-                    self.RADIO_VERTICE + 5,
-                    3
-                )
 
             color = self.COLORES_VERTICES.get(
                 vertice.tipo,
@@ -709,6 +734,18 @@ class Renderizado:
                 self.RADIO_VERTICE,
                 2
             )
+
+            if (tipoGrafo == "elevado" and self.estadoBatalla is not None and vertice.id in self.estadoBatalla.torres):
+                self._dibujar_torre(posicion)
+
+            if vertice.id in ids_vertices_destacados:
+                pygame.draw.circle(
+                    self.pantalla,
+                    (245, 190, 60),
+                    posicion,
+                    self.RADIO_VERTICE + 5,
+                    3
+                )
 
             etiqueta = self.fuente_secundaria.render(
                 f"{vertice.tipo.value} {vertice.id}",
@@ -784,6 +821,49 @@ class Renderizado:
                 self.fuente_secundaria
             )
             return
+        # Battle initialization button
+        self.botonIniciarBatalla = pygame.Rect(
+            area.x + 30,
+            area.y + 410,
+            260,
+            48
+        )
+
+        color_boton = (
+            (75, 175, 115)
+            if self.botonIniciarBatalla.collidepoint(pygame.mouse.get_pos())
+            else (55, 145, 95)
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            color_boton,
+            self.botonIniciarBatalla,
+            border_radius=8
+        )
+
+        superficie_texto = self.fuente_secundaria.render(
+            "Iniciar batalla",
+            True,
+            self.BLANCO
+        )
+
+        rect_texto = superficie_texto.get_rect(
+            center=self.botonIniciarBatalla.center
+        )
+
+        self.pantalla.blit(superficie_texto, rect_texto)
+        area_arbol = pygame.Rect(
+            area.x + 390,
+            area.y + 90,
+            area.width - 420,
+            area.height - 120
+        )
+        self.renderizadorArbol.dibujar(
+            self.arbolMinimo,
+            self.grafoElevado,
+            area_arbol
+        )
 
         total_arcos = len(self.arbolMinimo)
         total_torres = len(self.torresElegidas)
@@ -835,3 +915,11 @@ class Renderizado:
             (65, 190, 130),
             self.fuente_secundaria
         )
+
+    def _dibujar_torre(self, posicion):
+        rect = self.imagenTorre.get_rect(center=posicion)
+        self.pantalla.blit(self.imagenTorre, rect)
+        self.imagenTorre.set_alpha(255)
+
+    def actualizarEstadoBatalla(self, estadoBatalla):
+        self.estadoBatalla = estadoBatalla

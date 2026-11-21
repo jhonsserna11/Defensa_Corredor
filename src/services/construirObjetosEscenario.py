@@ -14,6 +14,7 @@ Returns the vertices and edges for both the elevated and labyrinth graphs.
 def construirObjetosEscenario(datos: dict):
     verticesElevado = []
     arcosElevado = []
+    alturasTorres = {}
 
     verticesLaberinto = []
     arcosLaberinto = []
@@ -22,6 +23,7 @@ def construirObjetosEscenario(datos: dict):
         tipo = TipoVertice(vertice["tipo"])
         if tipo == TipoVertice.CANDIDATO_TORRE:
             verticesElevado.append(Vertice(vertice["id"], vertice["x"], vertice["y"], tipo, vertice["radioVigilancia"]))
+            alturasTorres[vertice["id"]] = vertice["alturaTorre"]
         else:
             verticesElevado.append(Vertice(vertice["id"], vertice["x"], vertice["y"], tipo))
     verticesElevadoPorId = {vertice.id: vertice for vertice in verticesElevado}
@@ -41,4 +43,4 @@ def construirObjetosEscenario(datos: dict):
     for arco in datos["grafoLaberinto"]["arcos"]:
         arcosLaberinto.append(Arco_laberinto(verticesLaberintoPorId[arco["origen"]], verticesLaberintoPorId[arco["destino"]], arco["longitud"], arco["velocidad"]))
 
-    return verticesElevado, arcosElevado, verticesLaberinto, arcosLaberinto
+    return verticesElevado, arcosElevado, verticesLaberinto, arcosLaberinto, alturasTorres

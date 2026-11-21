@@ -4,7 +4,7 @@ from src.domain.Soldado import Soldado, EstadoSoldado
 
 import math
 
-
+"""Represents a defensive position that stores and manages assigned soldiers."""
 class Torre:
     CAPACIDAD_MAXIMA = 3
 

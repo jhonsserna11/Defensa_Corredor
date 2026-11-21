@@ -18,7 +18,7 @@ class EspecialidadSoldado(Enum):
         self.alcance_base = alcance_base
         self.frecuencia = frecuencia
         
-
+"""Represents a defensive unit with a specific specialization and deployment state."""
 class EstadoSoldado(Enum):
     BASE = "base"
     TRANSITO = "transito"

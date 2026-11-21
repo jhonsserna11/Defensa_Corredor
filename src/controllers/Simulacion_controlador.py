@@ -1,4 +1,5 @@
 from src.services.planificarPosicionesDefensivas import planificarPosicionesDefensivas
+from src.services.iniciarBatalla import iniciarBatalla
 """ 
 SimulationController.actualizar(dt)
 
@@ -41,6 +42,8 @@ class SimulacionControlador:
 
       self.planificacionRealizada = False
 
+      self.estadoBatalla = None
+
    def calcularPlanificacion(self):
       """
       Calculates the defensive tower distribution and stores its results.
@@ -61,6 +64,24 @@ class SimulacionControlador:
       self.torresElegidas = torresElegidas
       self.corredoresCubiertos = corredoresCubiertos
       self.planificacionRealizada = True
+
+   def iniciarBatalla(self):
+        if not self.planificacionRealizada:
+            raise RuntimeError(
+                "No se puede iniciar una batalla sin ejecutar la planeación primero."
+            )
+
+        if self.estadoBatalla is not None:
+            raise RuntimeError(
+                "Error: La batalla ya ha sido inicializada."
+            )
+
+        estadoBatalla = iniciarBatalla(
+            self.escenario,
+            self.torresElegidas
+        )
+
+        self.estadoBatalla = estadoBatalla
 
    def actualizar(self, dt):
       pass
