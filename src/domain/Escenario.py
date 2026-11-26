@@ -51,7 +51,11 @@ class Escenario():
             raise ValueError("Las unidades enemigas debe ser tipo diccionario")
 
         if not isinstance(helicopteros, list):
-            raise ValueError("Helicopteros debe ser tipo diccionario")
+            raise ValueError("Helicopteros debe ser tipo lista")
+
+        for altura in alturasTorres:
+            if not isinstance(altura, (float, int)) or isinstance(altura, bool) or altura <=0 :
+                raise ValueError("La altura de una torre debe ser numérica positiva")
 
         self.nombre = nombre
         self.grafoElevado = grafoElevado

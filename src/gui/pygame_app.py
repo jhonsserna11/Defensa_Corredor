@@ -35,7 +35,7 @@ class PygameApp:
         self.fuenteMensaje = pygame.font.SysFont("Arial", 20)
 
         self.botonCargar = pygame.Rect(0, 0, 260, 65)
-        self.mensajeEstado = "Selecciona un escenario JSON para iniciar."
+        self.mensajeEstado = "Para seleccionar archivo JSON puede dar click en la tecla L."
 
         self.modal = None
         self.botonModal = None
@@ -186,7 +186,7 @@ class PygameApp:
         )
 
         subtitulo = self.fuenteMensaje.render(
-            "Load a scenario to begin the simulation.",
+            "Selecciona un Escenario JSON para iniciar.",
             True,
             (190, 190, 190)
         )
@@ -214,7 +214,7 @@ class PygameApp:
         )
 
         textoBoton = self.fuenteMensaje.render(
-            "Load scenario",
+            "Cargar Archivo",
             True,
             (255, 255, 255)
         )

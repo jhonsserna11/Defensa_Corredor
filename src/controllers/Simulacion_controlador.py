@@ -1,5 +1,7 @@
 from src.services.planificarPosicionesDefensivas import planificarPosicionesDefensivas
 from src.services.iniciarBatalla import iniciarBatalla
+
+from src.services.motorSimulacion import MotorSimulacion
 """ 
 SimulationController.actualizar(dt)
 
@@ -43,6 +45,7 @@ class SimulacionControlador:
       self.planificacionRealizada = False
 
       self.estadoBatalla = None
+      self.motor = None
 
    def calcularPlanificacion(self):
       """
@@ -66,22 +69,27 @@ class SimulacionControlador:
       self.planificacionRealizada = True
 
    def iniciarBatalla(self):
-        if not self.planificacionRealizada:
+      if not self.planificacionRealizada:
             raise RuntimeError(
                 "No se puede iniciar una batalla sin ejecutar la planeación primero."
             )
 
-        if self.estadoBatalla is not None:
+      if self.estadoBatalla is not None:
             raise RuntimeError(
                 "Error: La batalla ya ha sido inicializada."
             )
 
-        estadoBatalla = iniciarBatalla(
+      estadoBatalla = iniciarBatalla(
             self.escenario,
             self.torresElegidas
         )
 
-        self.estadoBatalla = estadoBatalla
+      self.estadoBatalla = estadoBatalla
+
+      self.estadoBatalla = estadoBatalla
+      self.motor = MotorSimulacion(self.escenario, self.estadoBatalla)
 
    def actualizar(self, dt):
-      pass
+      if self.motor is None:
+         return
+      self.motor.actualizar(dt)

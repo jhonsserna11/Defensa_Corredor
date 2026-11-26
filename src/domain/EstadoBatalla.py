@@ -1,7 +1,6 @@
 
 """Stores the runtime state and entities of an active battle."""
 class EstadoBatalla:
-
     def __init__(
         self,
         torres: dict,
@@ -17,4 +16,4 @@ class EstadoBatalla:
         self.presupuesto = presupuesto
 
         self.tiempo = 0.0
-        self.estado = "PREPARACION"
+        self.estado = "EN_CURSO"

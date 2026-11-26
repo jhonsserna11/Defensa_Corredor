@@ -32,6 +32,10 @@ class Renderizado:
 
     RADIO_VERTICE = 12
 
+    # Persistent lower control bar dimensions.
+    ALTURA_BARRA_INFERIOR = 100
+    MARGEN_BARRA_INFERIOR = 10
+
     def __init__(self, pantalla, grafoElevado, grafoLaberinto):
         self.pantalla = pantalla
         self.grafoElevado = grafoElevado
@@ -93,12 +97,13 @@ class Renderizado:
         # Menú lateral
         self._dibujar_menu()
 
-        # Área principal
+        # Main content uses the space above the persistent lower bar.
+        barra_y = alto - self.ALTURA_BARRA_INFERIOR
         area = pygame.Rect(
             220,
             20,
-            ancho - 240,
-            alto - 40
+            max(0, ancho - 240),
+            max(0, barra_y - 30)
         )
 
         pygame.draw.rect(
@@ -117,13 +122,16 @@ class Renderizado:
             self._dibujar_planificacion(area)
 
         elif self.vista_actual == "unidades":
-            self._dibujar_unidades()
+            self._dibujar_unidades(area)
 
         elif self.vista_actual == "rutas":
-            self._dibujar_rutas()
+            self._dibujar_rutas(area)
 
         elif self.vista_actual == "resultados":
             self._dibujar_resultados()
+
+        # Persistent lower bar, visible in every view.
+        self._dibujar_barra_inferior(ancho, alto)
 
     
     def _dibujar_grafo(self, grafo, tipoGrafo: str, panel, arcos_destacados=None, vertices_destacados=None, color_destacado=(245, 190, 60)):
@@ -387,6 +395,15 @@ class Renderizado:
                 self.fuente_secundaria
             )
 
+
+    def _dibujar_unidades(self, area):
+        self._dibujar_apartado_pendiente(area, "Unidades")
+
+    def _dibujar_rutas(self, area):
+        self._dibujar_apartado_pendiente(area, "Rutas")
+
+    def _dibujar_resultados(self, area):
+        self._dibujar_apartado_pendiente(area, "Resultados")
 
     def _dibujar_apartado_pendiente(self, area, titulo):
 
@@ -843,7 +860,7 @@ class Renderizado:
         )
 
         superficie_texto = self.fuente_secundaria.render(
-            "Iniciar batalla",
+            "Iniciar Partida",
             True,
             self.BLANCO
         )
@@ -923,3 +940,144 @@ class Renderizado:
 
     def actualizarEstadoBatalla(self, estadoBatalla):
         self.estadoBatalla = estadoBatalla
+
+    def _dibujar_barra_inferior(self, ancho, alto):
+        """Draws compact battle statistics and action placeholders."""
+        x = 200
+        y = alto - self.ALTURA_BARRA_INFERIOR
+        ancho_barra = max(0, ancho - x)
+
+        if ancho_barra <= 0 or alto <= 0:
+            return
+
+        barra = pygame.Rect(
+            x,
+            y,
+            ancho_barra,
+            self.ALTURA_BARRA_INFERIOR
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            (30, 35, 45),
+            barra
+        )
+        pygame.draw.line(
+            self.pantalla,
+            (65, 75, 90),
+            (barra.left, barra.top),
+            (barra.right, barra.top),
+            2
+        )
+
+        en_curso = (
+            self.estadoBatalla is not None
+            and getattr(self.estadoBatalla, "estado", None) == "EN_CURSO"
+        )
+        estado_texto = "EN CURSO" if en_curso else (
+            "LISTA PARA INICIAR"
+            if self.arbolMinimo is not None
+            else "SIN PLANIFICAR"
+        )
+
+        self._texto(
+            estado_texto,
+            barra.x + 16,
+            barra.y + 10,
+            (100, 210, 145) if en_curso else self.GRIS,
+            self.fuente_secundaria
+        )
+        presupuesto_texto = "—"
+        tiempo_texto = "00:00"
+        maquinas_texto = "—"
+        soldados_texto = "—"
+
+        if self.estadoBatalla is not None:
+            saldo = self.estadoBatalla.presupuesto.saldo
+            presupuesto_texto = f"${saldo:,.0f}".replace(",", ".")
+
+            tiempo = self.estadoBatalla.tiempo
+
+            minutos = int(tiempo) // 60
+            segundos = int(tiempo) % 60
+            tiempo_texto = f"{minutos:02d}:{segundos:02d}"
+
+            maquinas_eliminadas = 0
+            maquinas_total = self.estadoBatalla.convoy.maquinas
+            for maquina in maquinas_total:
+                if maquina.eliminada:
+                    maquinas_eliminadas +=1
+            maquinas_texto = f"{maquinas_eliminadas}/{len(maquinas_total)}"
+
+            soldados_texto = f"{len(self.estadoBatalla.soldados)}"
+
+        estadisticas = [
+            ("PRESUPUESTO", presupuesto_texto),
+            ("TIEMPO", tiempo_texto),
+            ("MÁQUINAS ELIMINADAS", maquinas_texto),
+            ("SOLDADOS", soldados_texto)
+        ]
+
+        ancho_estadistica = min(145, max(95, (ancho_barra - 360) // 4))
+        inicio_x = barra.x + 16
+        y_datos = barra.y + 39
+
+        for indice, (titulo, valor) in enumerate(estadisticas):
+            x_dato = inicio_x + indice * ancho_estadistica
+            self._texto(
+                titulo,
+                x_dato,
+                y_datos,
+                self.GRIS,
+                self.fuente_pesos
+            )
+            self._texto(
+                valor,
+                x_dato,
+                y_datos + 19,
+                self.BLANCO,
+                self.fuente_secundaria
+            )
+
+        # Compact action placeholders; wiring them comes with the operations.
+        acciones = ["Comprar", "Transporte", "Helicóptero"]
+        ancho_boton = 105
+        alto_boton = 34
+        separacion = 8
+        total_acciones = (
+            len(acciones) * ancho_boton
+            + (len(acciones) - 1) * separacion
+        )
+        x_acciones = barra.right - total_acciones - 14
+        y_acciones = barra.y + 39
+
+        for indice, etiqueta in enumerate(acciones):
+            rect = pygame.Rect(
+                x_acciones + indice * (ancho_boton + separacion),
+                y_acciones,
+                ancho_boton,
+                alto_boton
+            )
+            pygame.draw.rect(
+                self.pantalla,
+                (48, 54, 66),
+                rect,
+                border_radius=6
+            )
+            pygame.draw.rect(
+                self.pantalla,
+                (75, 82, 96),
+                rect,
+                1,
+                border_radius=6
+            )
+            superficie = self.fuente_pesos.render(
+                etiqueta,
+                True,
+                (115, 120, 130)
+            )
+            self.pantalla.blit(
+                superficie,
+                superficie.get_rect(center=rect.center)
+            )
+
