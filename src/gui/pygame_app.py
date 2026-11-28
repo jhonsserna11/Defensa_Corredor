@@ -118,7 +118,28 @@ class PygameApp:
                                     "tipo": "error"
                                 }
 
-                    if self.botonCargar.collidepoint(evento.pos):
+                        elif isinstance(accion, tuple) and accion[0] == "comprar":
+                            _, cantidad, especialidad = accion
+
+                            try:
+                                soldados = self.controlador.comprar(cantidad, especialidad)
+
+                                self.renderizado.renderizadoCompra.abierto = False
+
+                                self.modal = {
+                                    "titulo": "Compra realizada",
+                                    "mensaje": f"Se compraron {len(soldados)} soldados correctamente.",
+                                    "tipo": "exito"
+                                }
+
+                            except Exception as error:
+                                self.modal = {
+                                    "titulo": "Error en la compra",
+                                    "mensaje": str(error),
+                                    "tipo": "error"
+                                }
+                        
+                    if self.renderizado is None and self.botonCargar.collidepoint(evento.pos):
                         self._seleccionarEscenario()
 
             elif evento.type == pygame.KEYDOWN:

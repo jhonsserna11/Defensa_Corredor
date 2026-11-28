@@ -2,6 +2,8 @@ from src.services.planificarPosicionesDefensivas import planificarPosicionesDefe
 from src.services.iniciarBatalla import iniciarBatalla
 
 from src.services.motorSimulacion import MotorSimulacion
+
+from src.services.comprarSoldado import comprarSoldado
 """ 
 SimulationController.actualizar(dt)
 
@@ -85,9 +87,15 @@ class SimulacionControlador:
         )
 
       self.estadoBatalla = estadoBatalla
-
-      self.estadoBatalla = estadoBatalla
       self.motor = MotorSimulacion(self.escenario, self.estadoBatalla)
+
+   def comprar(self, cantidad:int, especialidad):
+      if self.estadoBatalla is None:
+        raise RuntimeError("La batalla no ha sido inicializada.")
+      if self.estadoBatalla.estado != "EN_CURSO":
+         raise RuntimeError("La batalla no está en curso.")
+      soldados = comprarSoldado(self.escenario, self.estadoBatalla, cantidad, especialidad)
+      return soldados
 
    def actualizar(self, dt):
       if self.motor is None:

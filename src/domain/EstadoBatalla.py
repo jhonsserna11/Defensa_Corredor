@@ -17,3 +17,10 @@ class EstadoBatalla:
 
         self.tiempo = 0.0
         self.estado = "EN_CURSO"
+
+        self.siguiente_id_soldado = 1
+
+    def obtenerSiguienteIdDisponible(self):
+        actual = self.siguiente_id_soldado
+        self.siguiente_id_soldado += 1
+        return actual

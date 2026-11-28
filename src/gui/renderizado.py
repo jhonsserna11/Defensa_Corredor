@@ -6,6 +6,7 @@ from src.structures.Vertice import TipoVertice
 from src.structures.Puente import Puente
 
 from src.gui.renderizarArbolMinimo import RenderizarArbolMinimo
+from src.gui.renderizadoCompra import RenderizadoCompra
 
 
 class Renderizado:
@@ -66,6 +67,7 @@ class Renderizado:
         }
 
         self.renderizadorArbol = RenderizarArbolMinimo(pantalla)
+        self.renderizadoCompra = RenderizadoCompra(pantalla)
 
         # Load tower sprite while preserving transparency.
         rutaTorre = (
@@ -86,6 +88,8 @@ class Renderizado:
             imagenOriginal,
             nuevoTamano
         )
+
+        self.botones_accion = {}
 
 
     def dibujar(self):
@@ -132,6 +136,8 @@ class Renderizado:
 
         # Persistent lower bar, visible in every view.
         self._dibujar_barra_inferior(ancho, alto)
+
+        self.renderizadoCompra.dibujar()
 
     
     def _dibujar_grafo(self, grafo, tipoGrafo: str, panel, arcos_destacados=None, vertices_destacados=None, color_destacado=(245, 190, 60)):
@@ -319,6 +325,11 @@ class Renderizado:
 
     
     def procesar_click(self, posicion):
+        if self.renderizadoCompra.abierto:
+            return self.renderizadoCompra.procesar_click(posicion)
+        if ("Comprar" in self.botones_accion and self.botones_accion["Comprar"].collidepoint(posicion) and self.estadoBatalla is not None and self.estadoBatalla.estado == "EN_CURSO"):
+            self.renderizadoCompra.abierto = True
+            return None
         for opcion, rectangulo in self.opciones_menu.items():
 
             if rectangulo.collidepoint(posicion):
@@ -1050,7 +1061,7 @@ class Renderizado:
         )
         x_acciones = barra.right - total_acciones - 14
         y_acciones = barra.y + 39
-
+        self.botones_accion = {}
         for indice, etiqueta in enumerate(acciones):
             rect = pygame.Rect(
                 x_acciones + indice * (ancho_boton + separacion),
@@ -1058,6 +1069,7 @@ class Renderizado:
                 ancho_boton,
                 alto_boton
             )
+            self.botones_accion[etiqueta] = rect
             pygame.draw.rect(
                 self.pantalla,
                 (48, 54, 66),
