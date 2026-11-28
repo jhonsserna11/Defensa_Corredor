@@ -81,7 +81,7 @@ def test_casoGrafoDe5Vertices():
     a3 = Arco_elevado(base, candidato3, 10, None)
     a4 = Arco_elevado(base, v1, 20, None)
 
-    entrada = Vertice(1, -2, 0, TipoVertice.ENTRADA)
+    entrada = Vertice(1, 2, 0, TipoVertice.ENTRADA)
     vl1 = Vertice(2, 0, 0, TipoVertice.TRANSITO)
     vl2 = Vertice(3, 2, 0, TipoVertice.TRANSITO)
     vl3 = Vertice(4, 4, 0, TipoVertice.TRANSITO)

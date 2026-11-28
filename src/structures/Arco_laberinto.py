@@ -3,7 +3,7 @@ import math
 
 class Arco_laberinto(Arco):
     def __init__(self, verticeA, verticeB, longitud: float|int, velocidad: float|int):
-        if not isinstance(longitud, (float, int)) or isinstance(longitud, bool) or not isinstance(velocidad, (float, int)):
+        if not isinstance(longitud, (float, int)) or isinstance(longitud, bool) or not isinstance(velocidad, (float, int)) or isinstance(velocidad, bool):
             raise TypeError(f"Longitud y velocidad deben ser tipo float o int")
         if isinstance(longitud, float) and not math.isfinite(longitud) or isinstance(velocidad, float) and not math.isfinite(velocidad):
               raise ValueError(f"Longitud y velocidad deben ser finitas")

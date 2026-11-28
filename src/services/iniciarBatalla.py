@@ -69,5 +69,7 @@ def iniciarBatalla(escenario, torresElegidas):
         soldados={},
         convoy=convoy,
         helicopteros=helicopteros,
-        presupuesto=presupuesto
+        presupuesto=presupuesto,
+        alpha = escenario.alpha,
+        beta = escenario.beta
     )

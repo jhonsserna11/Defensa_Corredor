@@ -8,6 +8,8 @@ class EstadoBatalla:
         convoy,
         helicopteros: dict,
         presupuesto,
+        alpha,
+        beta
     ):
         self.torres = torres
         self.soldados = soldados
@@ -19,6 +21,8 @@ class EstadoBatalla:
         self.estado = "EN_CURSO"
 
         self.siguiente_id_soldado = 1
+        self.alpha = alpha
+        self.beta = beta
 
     def obtenerSiguienteIdDisponible(self):
         actual = self.siguiente_id_soldado
