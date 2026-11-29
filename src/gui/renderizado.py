@@ -7,6 +7,7 @@ from src.structures.Puente import Puente
 
 from src.gui.renderizarArbolMinimo import RenderizarArbolMinimo
 from src.gui.renderizadoCompra import RenderizadoCompra
+from src.gui.renderizadoConvoy import RenderizadoConvoy
 
 
 class Renderizado:
@@ -68,6 +69,7 @@ class Renderizado:
 
         self.renderizadorArbol = RenderizarArbolMinimo(pantalla)
         self.renderizadoCompra = RenderizadoCompra(pantalla)
+        self.renderizadoConvoy = RenderizadoConvoy(pantalla)
 
         # Load tower sprite while preserving transparency.
         rutaTorre = (
@@ -517,7 +519,19 @@ class Renderizado:
             arcos_destacados=self.corredoresCubiertos,
             color_destacado=(70, 210, 190)
         )
+        if self.estadoBatalla is not None:
+            area_grafo = pygame.Rect(
+                rect_gm.x + 30,
+                rect_gm.y + 100,
+                rect_gm.width - 60,
+                rect_gm.height - 130
+            )
 
+            self.renderizadoConvoy.dibujar(
+                self.estadoBatalla.convoy,
+                self.grafoLaberinto.obtenerVertices(),
+                area_grafo
+            )
     
     def _dibujar_vista_isometrica(self, area):
 
@@ -1093,3 +1107,4 @@ class Renderizado:
                 superficie.get_rect(center=rect.center)
             )
 
+    

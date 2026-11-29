@@ -1,8 +1,13 @@
 
 import math
 
+from src.domain.Convoy import Convoy
+from src.domain.EstadoBatalla import EstadoBatalla
+
+from src.services.seleccionarSiguienteVertice import seleccionarSiguienteVertice
 
 """Coordinates the logical updates of an active battle."""
+
 class MotorSimulacion:
     def __init__(self, escenario, estadoBatalla):
         if estadoBatalla.estado != "EN_CURSO":
@@ -10,6 +15,12 @@ class MotorSimulacion:
 
         self.escenario = escenario
         self.estadoBatalla = estadoBatalla
+
+        if not isinstance(estadoBatalla.convoy, Convoy):
+            raise ValueError("El estado de batalla debe contener un convoy válido")
+
+        self.grafoLaberinto = escenario.grafoLaberinto
+        self.verticeSalida = self.grafoLaberinto.obtenerVertice(escenario.idSalida)
 
     def actualizar(self, dt):
         if (
@@ -24,3 +35,38 @@ class MotorSimulacion:
             return
 
         self.estadoBatalla.tiempo += dt
+        self._actualizarConvoy(dt)
+
+    def _actualizarConvoy(self, dt):
+        convoy = self.estadoBatalla.convoy
+        tiempo_restante = dt
+
+        while True:
+            if convoy.vertice_actual == self.verticeSalida:
+                return
+
+            if convoy.arco_actual is None:
+                siguiente = seleccionarSiguienteVertice(
+                    self.estadoBatalla,
+                    self.grafoLaberinto,
+                    convoy.vertice_actual,
+                    convoy.vertice_anterior,
+                    self.verticeSalida
+                )
+
+                arco = self.grafoLaberinto.obtenerArco(
+                    convoy.vertice_actual.id,
+                    siguiente.id
+                )
+
+                convoy.iniciar_tramo(siguiente, arco)
+
+            if tiempo_restante <= 0:
+                return
+
+            llego, sobrante = convoy.avanzar_tramo(tiempo_restante)
+
+            if not llego:
+                return
+
+            tiempo_restante = sobrante

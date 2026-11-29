@@ -1,0 +1,41 @@
+from src.domain.EstadoBatalla import EstadoBatalla
+from src.structures.Grafo import Grafo
+from src.structures.Vertice import Vertice
+
+from src.algorithms.dijkstra import dijkstra
+from src.services.calcularPesoCorredor import calcularPesoCorredor
+
+def seleccionarSiguienteVertice(estadoActual: EstadoBatalla, grafo: Grafo, actual: Vertice, anterior: Vertice, final: Vertice):
+    ruta, costo = dijkstra(estadoActual, grafo, actual, final)
+
+    if costo == -1:
+        raise ValueError("No existe ruta")
+    elif costo == 0:
+        return
+    else:
+
+        if ruta[0] != anterior:
+            return ruta[0]
+        else:
+            clave_menor = None
+            costo_menor = None
+            for vecino in grafo.obtenerVecinos(actual.id):
+                if anterior is not None and vecino == anterior:
+                    continue
+
+                peso = calcularPesoCorredor(estadoActual, grafo.obtenerArco(actual.id, vecino.id))
+                nueva_ruta, nuevo_costo = dijkstra(estadoActual, grafo, vecino, final, {actual.id})
+                if nuevo_costo == -1:
+                    continue
+                nuevo_costo += peso
+
+                if costo_menor is None or nuevo_costo < costo_menor:
+                    costo_menor = nuevo_costo
+                    clave_menor = vecino.id
+
+            if clave_menor is None:
+                return ruta[0]
+            else:
+                return grafo.obtenerVertice(clave_menor)
+                    
+
