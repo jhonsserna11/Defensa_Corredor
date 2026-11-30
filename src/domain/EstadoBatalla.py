@@ -17,7 +17,20 @@ class EstadoBatalla:
 
         self.operacionesTransporte = {}
 
+        self.eventosCombate = []
+
     def obtenerSiguienteIdDisponible(self):
         actual = self.siguiente_id_soldado
         self.siguiente_id_soldado += 1
         return actual
+
+    def registrarEventoCombate(self, evento):
+        if not isinstance(evento, dict):
+            raise ValueError("El evento de combate debe ser un diccionario")
+
+        self.eventosCombate.append(evento)
+
+    def consumirEventosCombate(self):
+        eventos = self.eventosCombate.copy()
+        self.eventosCombate.clear()
+        return eventos

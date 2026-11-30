@@ -9,6 +9,7 @@ from src.gui.renderizarArbolMinimo import RenderizarArbolMinimo
 from src.gui.renderizadoCompra import RenderizadoCompra
 from src.gui.renderizadoConvoy import RenderizadoConvoy
 from src.gui.renderizadoSoldados import RenderizadoSoldados
+from src.gui.renderizadoCombate import RenderizadoCombate
 
 
 class Renderizado:
@@ -72,6 +73,8 @@ class Renderizado:
         self.renderizadoCompra = RenderizadoCompra(pantalla)
         self.renderizadoConvoy = RenderizadoConvoy(pantalla)
         self.renderizadoSoldados = RenderizadoSoldados(self.pantalla)
+        self.renderizadoCombate = RenderizadoCombate(pantalla)
+        self.eventosCombatePendientes = []
 
         # Load tower sprite while preserving transparency.
         rutaTorre = (
@@ -575,6 +578,15 @@ class Renderizado:
                 self.grafoLaberinto.obtenerVertices(),
                 area_grafo
             )
+
+            self._dibujar_eventos_combate(
+                lambda x, y: self.renderizadoConvoy._calcularPosicionPantalla(
+                    x,
+                    y,
+                    self.grafoLaberinto.obtenerVertices(),
+                    area_grafo
+                )
+            )
     
     def _dibujar_vista_isometrica(self, area):
 
@@ -749,6 +761,9 @@ class Renderizado:
                 proyectar=lambda x, y: proyectar(
                     x, y, separacion_niveles
                 )
+            )
+            self._dibujar_eventos_combate(
+                lambda x, y: proyectar(x, y, separacion_niveles)
             )
 
 
@@ -1215,3 +1230,36 @@ class Renderizado:
 
         self.torreSeleccionada = None
         return None
+
+    def actualizarCombate(self, dt, eventos):
+        self.renderizadoCombate.actualizar(dt)
+        self.eventosCombatePendientes.extend(eventos)
+
+    def _dibujar_eventos_combate(self, proyectar_destino):
+        if self.estadoBatalla is None:
+            return
+
+        for evento in self.eventosCombatePendientes:
+            soldado = self.estadoBatalla.soldados.get(
+                evento["soldado_id"]
+            )
+
+            if soldado is None or soldado.torre_asignada is None:
+                continue
+
+            id_torre = soldado.torre_asignada.vertice.id
+            origen = self.posicionesTorres.get(id_torre)
+
+            if origen is None:
+                continue
+
+            destino = proyectar_destino(*evento["destino"])
+
+            self.renderizadoCombate.agregarProyectil(
+                origen,
+                destino,
+                evento["especialidad"]
+            )
+
+        self.eventosCombatePendientes.clear()
+        self.renderizadoCombate.dibujar()

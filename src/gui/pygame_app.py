@@ -55,6 +55,12 @@ class PygameApp:
 
             if self.controlador is not None:
                 self.controlador.actualizar(dt)
+
+                if self.renderizado.estadoBatalla is not None:
+                    eventos = self.renderizado.estadoBatalla.consumirEventosCombate()
+
+                    self.renderizado.actualizarCombate(dt, eventos)
+
                 self.renderizado.dibujar()
             else:
                 self._dibujarPantallaInicial()

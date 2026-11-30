@@ -6,6 +6,7 @@ from src.domain.EstadoBatalla import EstadoBatalla
 
 from src.services.seleccionarSiguienteVertice import seleccionarSiguienteVertice
 from src.services.actualizarTransporteSoldados import actualizarTransporteSoldados
+from src.services.actualizarCombate import actualizarCombate
 
 """Coordinates the logical updates of an active battle."""
 
@@ -54,6 +55,9 @@ class MotorSimulacion:
             self.grafoElevado,
             dt
         )
+
+        # Update Combat.
+        actualizarCombate(self.estadoBatalla)
 
         # Update enemy convoy movement.
         self._actualizarConvoy(dt)

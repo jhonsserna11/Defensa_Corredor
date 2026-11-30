@@ -5,6 +5,7 @@ from src.structures.Vertice import Vertice
 from src.algorithms.dijkstra import dijkstra
 from src.services.calcularPesoCorredor import calcularPesoCorredor
 
+"""Selects the convoy's next vertex using dynamic route costs and immediate reversal avoidance."""
 def seleccionarSiguienteVertice(estadoActual: EstadoBatalla, grafo: Grafo, actual: Vertice, anterior: Vertice, final: Vertice):
     ruta, costo = dijkstra(estadoActual, grafo, actual, final)
 
