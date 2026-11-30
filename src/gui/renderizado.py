@@ -8,6 +8,7 @@ from src.structures.Puente import Puente
 from src.gui.renderizarArbolMinimo import RenderizarArbolMinimo
 from src.gui.renderizadoCompra import RenderizadoCompra
 from src.gui.renderizadoConvoy import RenderizadoConvoy
+from src.gui.renderizadoSoldados import RenderizadoSoldados
 
 
 class Renderizado:
@@ -70,6 +71,7 @@ class Renderizado:
         self.renderizadorArbol = RenderizarArbolMinimo(pantalla)
         self.renderizadoCompra = RenderizadoCompra(pantalla)
         self.renderizadoConvoy = RenderizadoConvoy(pantalla)
+        self.renderizadoSoldados = RenderizadoSoldados(self.pantalla)
 
         # Load tower sprite while preserving transparency.
         rutaTorre = (
@@ -92,6 +94,11 @@ class Renderizado:
         )
 
         self.botones_accion = {}
+
+        self.soldadosSeleccionados = set()
+        self.posicionesSoldados = {}
+        self.torreSeleccionada = None
+        self.posicionesTorres = {}
 
 
     def dibujar(self):
@@ -234,6 +241,14 @@ class Renderizado:
                 self.RADIO_VERTICE,
                 2
             )
+            if (tipoGrafo == "elevado" and self.estadoBatalla is not None and self.torreSeleccionada == vertice.id):
+                pygame.draw.circle(
+                    self.pantalla,
+                    (230, 90, 203),
+                    posicion,
+                    self.RADIO_VERTICE + 7,
+                    3
+                )
 
             if (tipoGrafo == "elevado" and self.estadoBatalla is not None and vertice.id in self.estadoBatalla.torres):
                 self._dibujar_torre(posicion)
@@ -255,6 +270,7 @@ class Renderizado:
                 etiqueta,
                 (posicion[0] + 15, posicion[1] - 10)
             )
+        return posiciones
 
     def _calcular_posiciones(self, vertices, area):
 
@@ -329,6 +345,18 @@ class Renderizado:
     def procesar_click(self, posicion):
         if self.renderizadoCompra.abierto:
             return self.renderizadoCompra.procesar_click(posicion)
+        if (
+            self.estadoBatalla is not None
+            and self.estadoBatalla.estado == "EN_CURSO"
+            and self.vista_actual in ("2d", "isometrica")
+        ):
+            soldado = self.seleccionarSoldado(posicion)
+
+            if soldado is None and self.soldadosSeleccionados:
+                torre = self.seleccionarTorre(posicion)
+
+                if torre is not None:
+                    return ("seleccionar_torre", torre)
         if ("Comprar" in self.botones_accion and self.botones_accion["Comprar"].collidepoint(posicion) and self.estadoBatalla is not None and self.estadoBatalla.estado == "EN_CURSO"):
             self.renderizadoCompra.abierto = True
             return None
@@ -503,20 +531,35 @@ class Renderizado:
             self.fuente_secundaria
         )
 
-        self._dibujar_grafo(
+        posiciones_ge = self._dibujar_grafo(
             self.grafoElevado,
             "elevado",
             rect_ge,
-            arcos_destacados=self.arbolMinimo,
-            vertices_destacados=self.torresElegidas,
+            arcos_destacados=(self.arbolMinimo if self.estadoBatalla is None else None),
+            vertices_destacados=(self.torresElegidas if self.estadoBatalla is None else None),
             color_destacado=(245, 190, 60),
         )
+        self.posicionesTorres = {
+            id_torre: posiciones_ge[id_torre]
+            for id_torre in (self.estadoBatalla.torres if self.estadoBatalla else {})
+        }
+
+        if self.estadoBatalla is not None:
+            base = next(vertice for vertice in self.grafoElevado.obtenerVertices() if vertice.tipo == TipoVertice.BASE)
+            posicion_base = posiciones_ge[base.id]
+            self.posicionesSoldados = self.renderizadoSoldados.dibujar(
+                self.estadoBatalla.soldados.values(),
+                posicion_base,
+                posiciones_ge,
+                self.estadoBatalla.operacionesTransporte,
+                self.soldadosSeleccionados
+            )
 
         self._dibujar_grafo(
             self.grafoLaberinto,
             "laberinto",
             rect_gm,
-            arcos_destacados=self.corredoresCubiertos,
+            arcos_destacados=(self.corredoresCubiertos if self.estadoBatalla is None else None),
             color_destacado=(70, 210, 190)
         )
         if self.estadoBatalla is not None:
@@ -543,13 +586,13 @@ class Renderizado:
         if not todos:
             return
 
-        # Ambos grafos comparten el mismo sistema de coordenadas
+        # Both graphs share the same coordinate system.
         min_x = min(v.posX for v in todos)
         max_x = max(v.posX for v in todos)
         min_y = min(v.posY for v in todos)
         max_y = max(v.posY for v in todos)
 
-        # Proyección isométrica de las cuatro esquinas del espacio
+        # Isometric projection of the four corners of the space
         esquinas = [
             (min_x, min_y),
             (max_x, min_y),
@@ -604,7 +647,7 @@ class Renderizado:
 
             return int(pantalla_x), int(pantalla_y)
 
-        # Dibujar los planos
+        # Draw the plans
         esquinas_gm = [
             proyectar(x, y, separacion_niveles)
             for x, y in esquinas
@@ -625,7 +668,7 @@ class Renderizado:
             esquinas_ge
         )
 
-        # Conectar las cuatro esquinas de ambos planos
+        # Connect the four corners of both planes
         for esquina_ge, esquina_gm in zip(esquinas_ge, esquinas_gm):
             pygame.draw.line(
                 self.pantalla,
@@ -635,7 +678,7 @@ class Renderizado:
                 1
             )
 
-        # Contorno inferior, más discreto
+        # Lower contour
         pygame.draw.polygon(
             self.pantalla,
             (65, 105, 85),
@@ -643,7 +686,7 @@ class Renderizado:
             1
         )
 
-        # Contorno superior, con mayor protagonismo
+        # Upper contour
         pygame.draw.polygon(
             self.pantalla,
             (95, 155, 215),
@@ -667,24 +710,46 @@ class Renderizado:
             self.fuente
         )
 
-        # Dibujar ambos grafos con la misma proyección
+        # Draw both graphs using the same projection
         self._dibujar_grafo_isometrico(
             self.grafoLaberinto,
             "laberinto",
             proyectar,
             separacion_niveles,
-            arcos_destacados=self.corredoresCubiertos,
+            arcos_destacados=(self.corredoresCubiertos if self.estadoBatalla is None else None),
             color_destacado=(70, 210, 190)
         )
-        self._dibujar_grafo_isometrico(
+        posiciones_ge = self._dibujar_grafo_isometrico(
             self.grafoElevado,
             "elevado",
             proyectar,
             0,
-            arcos_destacados=self.arbolMinimo,
-            vertices_destacados=self.torresElegidas,
+            arcos_destacados=(self.arbolMinimo if self.estadoBatalla is None else None),
+            vertices_destacados=(self.torresElegidas if self.estadoBatalla is None else None),
             color_destacado=(245, 190, 60)
         )
+        self.posicionesTorres = {
+            id_torre: posiciones_ge[id_torre]
+            for id_torre in (self.estadoBatalla.torres if self.estadoBatalla else {})
+        }
+
+        if self.estadoBatalla is not None:
+            base = next(vertice for vertice in self.grafoElevado.obtenerVertices() if vertice.tipo == TipoVertice.BASE)
+            posicion_base = posiciones_ge[base.id]
+            self.posicionesSoldados = self.renderizadoSoldados.dibujar(
+                self.estadoBatalla.soldados.values(),
+                posicion_base,
+                posiciones_ge,
+                self.estadoBatalla.operacionesTransporte,
+                self.soldadosSeleccionados
+            )
+        if self.estadoBatalla is not None:
+            self.renderizadoConvoy.dibujar(
+                self.estadoBatalla.convoy,
+                proyectar=lambda x, y: proyectar(
+                    x, y, separacion_niveles
+                )
+            )
 
 
     def _dibujar_grafo_isometrico(self, grafo, tipoGrafo, proyectar, nivel, arcos_destacados=None, vertices_destacados=None, color_destacado=(245, 190, 60)):
@@ -776,6 +841,14 @@ class Renderizado:
                 self.RADIO_VERTICE,
                 2
             )
+            if (tipoGrafo == "elevado" and self.estadoBatalla is not None and self.torreSeleccionada == vertice.id):
+                pygame.draw.circle(
+                    self.pantalla,
+                    (230, 90, 203),
+                    posicion,
+                    self.RADIO_VERTICE + 7,
+                    3
+                )
 
             if (tipoGrafo == "elevado" and self.estadoBatalla is not None and vertice.id in self.estadoBatalla.torres):
                 self._dibujar_torre(posicion)
@@ -799,6 +872,7 @@ class Renderizado:
                 etiqueta,
                 (posicion[0] + 15, posicion[1] - 10)
             )
+        return posiciones
 
     def actualizarPlanificacion(self, arbolMinimo, torresElegidas, corredoresCubiertos):
         self.arbolMinimo = arbolMinimo
@@ -959,7 +1033,7 @@ class Renderizado:
         )
 
     def _dibujar_torre(self, posicion):
-        rect = self.imagenTorre.get_rect(center=posicion)
+        rect = self.imagenTorre.get_rect(midbottom=posicion)
         self.pantalla.blit(self.imagenTorre, rect)
         self.imagenTorre.set_alpha(255)
 
@@ -1107,4 +1181,37 @@ class Renderizado:
                 superficie.get_rect(center=rect.center)
             )
 
-    
+    def seleccionarSoldado(self, posicion):
+        x_click, y_click = posicion
+
+        for id_soldado, (x, y) in self.posicionesSoldados.items():
+            distancia_cuadrada = (
+                (x_click - x) ** 2 +
+                (y_click - y) ** 2
+            )
+
+            if distancia_cuadrada <= self.renderizadoSoldados.RADIO_SOLDADO ** 2:
+                if id_soldado in self.soldadosSeleccionados:
+                    self.soldadosSeleccionados.remove(id_soldado)
+                else:
+                    self.soldadosSeleccionados.add(id_soldado)
+
+                return id_soldado
+
+        return None
+
+    def seleccionarTorre(self, posicion):
+        x_click, y_click = posicion
+
+        for id_torre, (x, y) in self.posicionesTorres.items():
+            distancia_cuadrada = (
+                (x_click - x) ** 2 +
+                (y_click - y) ** 2
+            )
+
+            if distancia_cuadrada <= self.RADIO_VERTICE ** 2:
+                self.torreSeleccionada = id_torre
+                return id_torre
+
+        self.torreSeleccionada = None
+        return None

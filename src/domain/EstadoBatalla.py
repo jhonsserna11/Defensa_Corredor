@@ -1,16 +1,7 @@
 
 """Stores the runtime state and entities of an active battle."""
 class EstadoBatalla:
-    def __init__(
-        self,
-        torres: dict,
-        soldados: dict,
-        convoy,
-        helicopteros: dict,
-        presupuesto,
-        alpha,
-        beta
-    ):
+    def __init__(self, torres: dict, soldados: dict, convoy, helicopteros: dict, presupuesto, alpha, beta):
         self.torres = torres
         self.soldados = soldados
         self.convoy = convoy
@@ -23,6 +14,8 @@ class EstadoBatalla:
         self.siguiente_id_soldado = 1
         self.alpha = alpha
         self.beta = beta
+
+        self.operacionesTransporte = {}
 
     def obtenerSiguienteIdDisponible(self):
         actual = self.siguiente_id_soldado

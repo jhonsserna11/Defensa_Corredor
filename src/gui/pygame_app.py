@@ -6,6 +6,7 @@ from tkinter import filedialog
 from src.controllers.escenario_controlador import escenario_controlador
 from src.controllers.Simulacion_controlador import SimulacionControlador
 from src.gui.renderizado import Renderizado
+from src.domain.medioTransporte import MedioTransporte
 
 
 class PygameApp:
@@ -29,6 +30,8 @@ class PygameApp:
         self.escenario = None
         self.controlador = None
         self.renderizado = None
+
+        self.torreDestinoPendiente = None
 
         # Interface elements
         self.fuente = pygame.font.SysFont("Arial", 28)
@@ -138,12 +141,66 @@ class PygameApp:
                                     "mensaje": str(error),
                                     "tipo": "error"
                                 }
-                        
+                        elif isinstance(accion, tuple) and accion[0] == "seleccionar_torre":
+                            self.torreDestinoPendiente = accion[1]
+
+                            self.modal = {
+                                "titulo": "Seleccionar medio de transporte",
+                                "mensaje": (
+                                    "P - A pie\n"
+                                    "M - Motocicleta\n\n"
+                                    "Presiona ESC para cancelar."
+                                ),
+                                "tipo": "info"
+                            }
                     if self.renderizado is None and self.botonCargar.collidepoint(evento.pos):
                         self._seleccionarEscenario()
 
             elif evento.type == pygame.KEYDOWN:
+                if self.torreDestinoPendiente is not None:
 
+                    if evento.key == pygame.K_ESCAPE:
+                        self.torreDestinoPendiente = None
+                        self.modal = None
+
+                    elif evento.key in (pygame.K_p, pygame.K_m):
+
+                        medio = (
+                            MedioTransporte.PIE
+                            if evento.key == pygame.K_p
+                            else MedioTransporte.MOTOCICLETA
+                        )
+
+                        try:
+                            ids_soldados = list(
+                                self.renderizado.soldadosSeleccionados
+                            )
+
+                            operacion = self.controlador.ordenarTransporte(
+                                ids_soldados,
+                                self.torreDestinoPendiente,
+                                medio
+                            )
+
+                            self.renderizado.soldadosSeleccionados.clear()
+                            self.renderizado.torreSeleccionada = None
+
+                            self.modal = {
+                                "titulo": "Transporte ordenado",
+                                "mensaje": "Los soldados comenzaron su desplazamiento.",
+                                "tipo": "exito"
+                            }
+
+                        except Exception as error:
+                            self.modal = {
+                                "titulo": "Error al ordenar el transporte",
+                                "mensaje": str(error),
+                                "tipo": "error"
+                            }
+
+                        self.torreDestinoPendiente = None
+
+                    continue
                 if self.modal is not None:
                     if evento.key in (pygame.K_ESCAPE, pygame.K_RETURN):
                         self.modal = None

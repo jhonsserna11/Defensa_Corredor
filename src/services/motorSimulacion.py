@@ -5,6 +5,7 @@ from src.domain.Convoy import Convoy
 from src.domain.EstadoBatalla import EstadoBatalla
 
 from src.services.seleccionarSiguienteVertice import seleccionarSiguienteVertice
+from src.services.actualizarTransporteSoldados import actualizarTransporteSoldados
 
 """Coordinates the logical updates of an active battle."""
 
@@ -22,7 +23,9 @@ class MotorSimulacion:
         self.grafoLaberinto = escenario.grafoLaberinto
         self.verticeSalida = self.grafoLaberinto.obtenerVertice(escenario.idSalida)
 
-    def actualizar(self, dt):
+        self.grafoElevado = escenario.grafoElevado
+
+    """ def actualizar(self, dt):
         if (
             not isinstance(dt, (int, float))
             or isinstance(dt, bool)
@@ -35,6 +38,24 @@ class MotorSimulacion:
             return
 
         self.estadoBatalla.tiempo += dt
+        self._actualizarConvoy(dt) """
+    def actualizar(self, dt):
+        if (not isinstance(dt, (int, float)) or isinstance(dt, bool) or not math.isfinite(dt) or dt < 0):
+            raise ValueError("El tiempo transcurrido debe ser numérico, finito y no negativo")
+
+        if self.estadoBatalla.estado != "EN_CURSO":
+            return
+
+        self.estadoBatalla.tiempo += dt
+
+        # Update ground soldier transportation.
+        actualizarTransporteSoldados(
+            self.estadoBatalla,
+            self.grafoElevado,
+            dt
+        )
+
+        # Update enemy convoy movement.
         self._actualizarConvoy(dt)
 
     def _actualizarConvoy(self, dt):

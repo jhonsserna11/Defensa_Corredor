@@ -4,34 +4,9 @@ from src.services.iniciarBatalla import iniciarBatalla
 from src.services.motorSimulacion import MotorSimulacion
 
 from src.services.comprarSoldado import comprarSoldado
-""" 
-SimulationController.actualizar(dt)
 
-    1. Avanzar reloj lógico
-
-    2. Actualizar movimiento de soldados
-       - Caminatas
-       - Motocicletas
-       - Helicópteros
-
-    3. Actualizar combate
-       - Evaluar soldados desplegados
-       - Resolver ataques
-       - Procesar eliminaciones y recompensas
-
-    4. Actualizar puentes
-       - Destrucción
-       - Reconstrucción
-
-    5. Actualizar convoy
-       - Decidir ruta en intersecciones
-       - Avanzar por el corredor
-
-    6. Evaluar condiciones de finalización
-       - Victoria por eliminación
-       - Derrota por llegada a la salida
-       - Victoria por resistencia
- """
+from src.services.transporteSoldados import ordenarTransporteSoldados
+from src.domain.medioTransporte import MedioTransporte
 
 class SimulacionControlador:
 
@@ -101,3 +76,18 @@ class SimulacionControlador:
       if self.motor is None:
          return
       self.motor.actualizar(dt)
+
+   def ordenarTransporte(self, idsSoldados, idTorre, medio):
+      if self.estadoBatalla is None:
+         raise RuntimeError("La batalla no ha sido iniciada.")
+
+      if self.estadoBatalla.estado != "EN_CURSO":
+         raise RuntimeError("La batalla no está en curso.")
+
+      return ordenarTransporteSoldados(
+         self.estadoBatalla,
+         self.grafoElevado,
+         idsSoldados,
+         idTorre,
+         medio
+      )

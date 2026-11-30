@@ -16,15 +16,18 @@ class RenderizadoConvoy:
         self.COLOR_BORDE = (255, 255, 255)
         self.COLOR_CENTRO = (35, 35, 35)
 
-    def dibujar(self, convoy, vertices, area):
+    def dibujar(self, convoy, vertices=None, area=None, proyectar=None):
         if convoy is None:
             return
 
         x, y = convoy.obtenerPosicionInterpolada()
 
-        posicion = self._calcularPosicionPantalla(
-            x, y, vertices, area
-        )
+        if proyectar is not None:
+            posicion = proyectar(x, y)
+        else:
+            posicion = self._calcularPosicionPantalla(
+                x, y, vertices, area
+            )
 
         pygame.draw.circle(
             self.pantalla,
