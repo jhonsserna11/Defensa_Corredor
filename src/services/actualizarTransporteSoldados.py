@@ -53,19 +53,17 @@ def _obtenerTiempoTramo(operacion, arco):
     return arco.tMoto
 
 
-def _desgastarPuente(operacion, arco):
+def _desgastarPuente(operacion, arco, instante):
     """Reduces bridge resistance after a motorcycle completes its crossing."""
-
     if (
         operacion.medio is MedioTransporte.MOTOCICLETA
         and isinstance(arco, Puente)
+        and arco.habilitado
     ):
         arco.resisActual -= 1
 
         if arco.resisActual <= 0:
-            arco.resisActual = 0
-            arco.habilitado = False
-
+            arco.destruir(instante)
 
 def actualizarTransporteSoldados(
     estadoBatalla: EstadoBatalla,
@@ -159,7 +157,7 @@ def actualizarTransporteSoldados(
 
             # Complete a segment if its required time has elapsed.
             if tiempo_pendiente <= EPSILON:
-                _desgastarPuente(operacion, arco_actual)
+                _desgastarPuente(operacion, arco_actual, estadoBatalla.tiempo - tiempo_restante)
                 operacion.completar_tramo()
 
                 if (
@@ -185,7 +183,7 @@ def actualizarTransporteSoldados(
                 operacion.tiempo_transcurrido_arco + EPSILON
                 >= duracion_tramo
             ):
-                _desgastarPuente(operacion, arco_actual)
+                _desgastarPuente(operacion, arco_actual, estadoBatalla.tiempo - tiempo_restante)
                 operacion.completar_tramo()
 
                 if (

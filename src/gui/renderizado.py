@@ -66,7 +66,6 @@ class Renderizado:
             "planificacion": pygame.Rect(10, 245, 180, 45),
             "unidades": pygame.Rect(10, 300, 180, 45),
             "rutas": pygame.Rect(10, 355, 180, 45),
-            "resultados": pygame.Rect(10, 410, 180, 45)
         }
 
         self.renderizadorArbol = RenderizarArbolMinimo(pantalla)
@@ -143,9 +142,6 @@ class Renderizado:
         elif self.vista_actual == "rutas":
             self._dibujar_rutas(area)
 
-        elif self.vista_actual == "resultados":
-            self._dibujar_resultados()
-
         # Persistent lower bar, visible in every view.
         self._dibujar_barra_inferior(ancho, alto)
 
@@ -185,8 +181,10 @@ class Renderizado:
 
             es_puente = isinstance(arco, Puente)
 
-            if id(arco) in ids_arcos_destacados:
-                color = (color_destacado)
+            if es_puente and arco.resisActual <= 0:
+                color = (15, 15, 18)
+            elif id(arco) in ids_arcos_destacados:
+                color = color_destacado
             elif tipoGrafo == "elevado":
                 color = (
                     self.COLOR_PUENTE
@@ -363,16 +361,15 @@ class Renderizado:
         if ("Comprar" in self.botones_accion and self.botones_accion["Comprar"].collidepoint(posicion) and self.estadoBatalla is not None and self.estadoBatalla.estado == "EN_CURSO"):
             self.renderizadoCompra.abierto = True
             return None
+        if (self.arbolMinimo is not None and self.estadoBatalla is None and self.botonIniciarBatalla.collidepoint(posicion)):
+            return "iniciar_batalla"
         for opcion, rectangulo in self.opciones_menu.items():
-
             if rectangulo.collidepoint(posicion):
                 self.vista_actual = opcion
                 return
-
         if (self.vista_actual == "planificacion" and self.botonCalcularPlanificacion.collidepoint(posicion)):
             return "calcular_planificacion"
-        if (self.vista_actual == "planificacion" and self.arbolMinimo is not None and self.botonIniciarBatalla.collidepoint(posicion)):
-            return "iniciar_batalla"
+        
 
 
     def _dibujar_menu(self):
@@ -405,7 +402,6 @@ class Renderizado:
             "planificacion": "Planificación",
             "unidades": "Unidades",
             "rutas": "Rutas",
-            "resultados": "Resultados"
         }
 
         for opcion, rectangulo in self.opciones_menu.items():
@@ -445,9 +441,6 @@ class Renderizado:
 
     def _dibujar_rutas(self, area):
         self._dibujar_apartado_pendiente(area, "Rutas")
-
-    def _dibujar_resultados(self, area):
-        self._dibujar_apartado_pendiente(area, "Resultados")
 
     def _dibujar_apartado_pendiente(self, area, titulo):
 
@@ -797,7 +790,9 @@ class Renderizado:
 
             es_puente = isinstance(arco, Puente)
 
-            if id(arco) in ids_arcos_destacados:
+            if es_puente and arco.resisActual <= 0:
+                color = (15, 15, 18)
+            elif id(arco) in ids_arcos_destacados:
                 color = (color_destacado)
             elif tipoGrafo == "elevado":
                 color = (
@@ -952,38 +947,7 @@ class Renderizado:
                 self.fuente_secundaria
             )
             return
-        # Battle initialization button
-        self.botonIniciarBatalla = pygame.Rect(
-            area.x + 30,
-            area.y + 410,
-            260,
-            48
-        )
-
-        color_boton = (
-            (75, 175, 115)
-            if self.botonIniciarBatalla.collidepoint(pygame.mouse.get_pos())
-            else (55, 145, 95)
-        )
-
-        pygame.draw.rect(
-            self.pantalla,
-            color_boton,
-            self.botonIniciarBatalla,
-            border_radius=8
-        )
-
-        superficie_texto = self.fuente_secundaria.render(
-            "Iniciar Partida",
-            True,
-            self.BLANCO
-        )
-
-        rect_texto = superficie_texto.get_rect(
-            center=self.botonIniciarBatalla.center
-        )
-
-        self.pantalla.blit(superficie_texto, rect_texto)
+        
         area_arbol = pygame.Rect(
             area.x + 390,
             area.y + 90,
@@ -1101,6 +1065,35 @@ class Renderizado:
             (100, 210, 145) if en_curso else self.GRIS,
             self.fuente_secundaria
         )
+        if self.arbolMinimo is not None and self.estadoBatalla is None:
+            self.botonIniciarBatalla = pygame.Rect(
+                barra.right - 164,
+                barra.y + 7,
+                150,
+                32
+            )
+            color_boton = (
+                (75, 175, 115)
+                if self.botonIniciarBatalla.collidepoint(pygame.mouse.get_pos())
+                else (55, 145, 95)
+            )
+            pygame.draw.rect(
+                self.pantalla,
+                color_boton,
+                self.botonIniciarBatalla,
+                border_radius=7
+            )
+            superficie_texto = self.fuente_secundaria.render(
+                "Iniciar partida",
+                True,
+                self.BLANCO
+            )
+            self.pantalla.blit(
+                superficie_texto,
+                superficie_texto.get_rect(
+                    center=self.botonIniciarBatalla.center
+                )
+            )
         presupuesto_texto = "—"
         tiempo_texto = "00:00"
         maquinas_texto = "—"
@@ -1154,7 +1147,7 @@ class Renderizado:
             )
 
         # Compact action placeholders; wiring them comes with the operations.
-        acciones = ["Comprar", "Transporte", "Helicóptero"]
+        acciones = ["Comprar", "Helicóptero"]
         ancho_boton = 105
         alto_boton = 34
         separacion = 8

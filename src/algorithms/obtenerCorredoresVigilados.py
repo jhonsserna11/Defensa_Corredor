@@ -3,6 +3,7 @@ from src.structures.Grafo import Grafo
 from src.structures.Arco_laberinto import Arco_laberinto
 from math import sqrt
 
+"""Identifies maze corridors covered by a candidate tower's surveillance radius."""
 def obtenerCorredoresVigilados(
     candidata: Vertice,
     laberinto: Grafo

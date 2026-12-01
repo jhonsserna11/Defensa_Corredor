@@ -1,6 +1,7 @@
 from src.structures.Grafo import Grafo
 from collections import deque
 
+"""Provides iterative breadth-first and depth-first graph traversal algorithms."""
 def BFS(grafo: Grafo, idinicial: int):
     if not grafo.existeVertice(idinicial):
         raise ValueError("El id inicial de BFS no existe.")

@@ -7,7 +7,7 @@
     "beta": 0.1,
     "K": 4,
     "D0": 15,
-    "puenteTiempoReconstruccion": 20,
+    "puenteTiempoReconstruccion": 5,
     "puentePersonalRequerido": 2
   },
   "presupuestoInicial": 2000,

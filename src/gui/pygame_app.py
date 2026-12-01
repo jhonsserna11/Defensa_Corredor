@@ -43,6 +43,8 @@ class PygameApp:
         self.modal = None
         self.botonModal = None
 
+        self.resultadoMostrado = False
+
         self.fuenteModalTitulo = pygame.font.SysFont("Arial", 25, bold=True)
         self.fuenteModalMensaje = pygame.font.SysFont("Arial", 18)
         self.fuenteModalBoton = pygame.font.SysFont("Arial", 17, bold=True)
@@ -57,16 +59,35 @@ class PygameApp:
                 self.controlador.actualizar(dt)
 
                 if self.renderizado.estadoBatalla is not None:
-                    eventos = self.renderizado.estadoBatalla.consumirEventosCombate()
+                    estado = self.renderizado.estadoBatalla
 
+                    eventos = estado.consumirEventosCombate()
                     self.renderizado.actualizarCombate(dt, eventos)
+
+                    if (
+                        estado.estado in ("VICTORIA", "DERROTA")
+                        and not self.resultadoMostrado
+                    ):
+                        if estado.estado == "VICTORIA":
+                            self.modal = {
+                                "titulo": "¡Victoria!",
+                                "mensaje": "Todas las maquinas enemigas han sido eliminadas.",
+                                "tipo": "exito"
+                            }
+                        else:
+                            self.modal = {
+                                "titulo": "¡Derrota!",
+                                "mensaje": "Una maquina enemiga ha alcanzado la salida.",
+                                "tipo": "error"
+                            }
+
+                        self.resultadoMostrado = True
 
                 self.renderizado.dibujar()
             else:
                 self._dibujarPantallaInicial()
 
             self._dibujarModal()
-
             pygame.display.flip()
 
         pygame.quit()
@@ -151,10 +172,10 @@ class PygameApp:
                             self.torreDestinoPendiente = accion[1]
 
                             self.modal = {
-                                "titulo": "Seleccionar medio de transporte",
+                                "titulo": "Medio de transporte:",
                                 "mensaje": (
-                                    "P - A pie\n"
-                                    "M - Motocicleta\n\n"
+                                    "tecla P -> A pie\n\n--------------------"
+                                    "tecla M -> Motocicleta\n\n----------"
                                     "Presiona ESC para cancelar."
                                 ),
                                 "tipo": "info"
@@ -246,6 +267,7 @@ class PygameApp:
             self.escenario = escenario
             self.controlador = nuevoControlador
             self.renderizado = nuevoRenderizado
+            self.resultadoMostrado = False
 
             self.modal = {
                 "titulo": "Escenario cargado",

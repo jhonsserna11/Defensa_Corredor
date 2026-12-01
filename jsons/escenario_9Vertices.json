@@ -6,7 +6,7 @@
     "alpha": 1.8,
     "K": 4,
     "D0": 3,
-    "puenteTiempoReconstruccion": 60,
+    "puenteTiempoReconstruccion": 5,
     "puentePersonalRequerido": 2
   },
   "presupuestoInicial": 5200,
@@ -83,6 +83,20 @@
       },
       {
         "tipo": "camino",
+        "origen": 12,
+        "destino": 14,
+        "tPie": 5,
+        "tMoto": 3
+      },
+      {
+        "tipo": "camino",
+        "origen": 13,
+        "destino": 14,
+        "tPie": 6,
+        "tMoto": 3
+      },
+      {
+        "tipo": "camino",
         "origen": 10,
         "destino": 12,
         "tPie": 7,
@@ -102,15 +116,9 @@
         "tPie": 8,
         "tMoto": 4,
         "resistenciaMaxima": 5,
-        "resistenciaActual": 3
+        "resistenciaActual": 2
       },
-      {
-        "tipo": "camino",
-        "origen": 12,
-        "destino": 14,
-        "tPie": 5,
-        "tMoto": 3
-      },
+
       {
         "tipo": "camino",
         "origen": 12,
@@ -118,13 +126,7 @@
         "tPie": 4,
         "tMoto": 2
       },
-      {
-        "tipo": "camino",
-        "origen": 13,
-        "destino": 14,
-        "tPie": 6,
-        "tMoto": 3
-      },
+      
       {
         "tipo": "camino",
         "origen": 13,
