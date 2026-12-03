@@ -98,6 +98,7 @@ class MotorSimulacion:
 
         while True:
             if convoy.vertice_actual == self.verticeSalida:
+                convoy.ruta_actual.clear()
                 self.estadoBatalla.estado = "DERROTA"
                 return
 

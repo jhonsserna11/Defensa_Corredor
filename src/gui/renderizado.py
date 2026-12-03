@@ -41,10 +41,11 @@ class Renderizado:
     ALTURA_BARRA_INFERIOR = 100
     MARGEN_BARRA_INFERIOR = 10
 
-    def __init__(self, pantalla, grafoElevado, grafoLaberinto):
+    def __init__(self, pantalla, grafoElevado, grafoLaberinto, escenario):
         self.pantalla = pantalla
         self.grafoElevado = grafoElevado
         self.grafoLaberinto = grafoLaberinto
+        self.escenario = escenario
 
         self.fuente = pygame.font.SysFont("Arial", 24, bold=True)
         self.fuente_secundaria = pygame.font.SysFont("Arial", 16)
@@ -65,8 +66,7 @@ class Renderizado:
             "2d": pygame.Rect(10, 115, 180, 45),
             "isometrica": pygame.Rect(10, 170, 180, 45),
             "planificacion": pygame.Rect(10, 245, 180, 45),
-            "unidades": pygame.Rect(10, 300, 180, 45),
-            "rutas": pygame.Rect(10, 355, 180, 45),
+            "info": pygame.Rect(10, 300, 180, 45),
         }
 
         self.renderizadorArbol = RenderizarArbolMinimo(pantalla)
@@ -107,6 +107,11 @@ class Renderizado:
         self.torreSeleccionada = None
         self.posicionesTorres = {}
 
+        self.camposInfo = {}
+        self.campoInfoActivo = None
+        self.textoCampoInfo = ""
+        self.errorInfo = None
+
 
     def dibujar(self):
 
@@ -141,11 +146,8 @@ class Renderizado:
         elif self.vista_actual == "planificacion":
             self._dibujar_planificacion(area)
 
-        elif self.vista_actual == "unidades":
-            self._dibujar_unidades(area)
-
-        elif self.vista_actual == "rutas":
-            self._dibujar_rutas(area)
+        elif self.vista_actual == "info":
+            self._dibujar_info(area)
 
         # Persistent lower bar, visible in every view.
         self._dibujar_barra_inferior(ancho, alto)
@@ -365,6 +367,10 @@ class Renderizado:
         
         if self.renderizadoCompra.abierto:
             return self.renderizadoCompra.procesar_click(posicion)
+
+        if self.vista_actual == "info":
+            self.iniciarEdicionInfo(posicion)
+
         if ("Cancelar aéreo" in self.botones_accion and self.botones_accion["Cancelar aéreo"].collidepoint(posicion) and self.modoTransporteAereo):
             self.soldadosSeleccionados.clear()
             self.helicopteroSeleccionado = None
@@ -428,8 +434,7 @@ class Renderizado:
             "2d": "Grafos 2D",
             "isometrica": "Vista isometrica",
             "planificacion": "Planificación",
-            "unidades": "Unidades",
-            "rutas": "Rutas",
+            "info": "Info",
         }
 
         for opcion, rectangulo in self.opciones_menu.items():
@@ -463,30 +468,6 @@ class Renderizado:
                 self.fuente_secundaria
             )
 
-
-    def _dibujar_unidades(self, area):
-        self._dibujar_apartado_pendiente(area, "Unidades")
-
-    def _dibujar_rutas(self, area):
-        self._dibujar_apartado_pendiente(area, "Rutas")
-
-    def _dibujar_apartado_pendiente(self, area, titulo):
-
-        self._texto(
-            titulo,
-            area.x + 30,
-            area.y + 30,
-            self.BLANCO,
-            self.fuente
-        )
-
-        self._texto(
-            "Apartado en desarrollo",
-            area.x + 30,
-            area.y + 85,
-            self.GRIS,
-            self.fuente_secundaria
-        )
 
     def _dibujar_vista_2d(self, area):
         margen = 20
@@ -585,27 +566,27 @@ class Renderizado:
         arcos_ruta_convoy = []
         if self.estadoBatalla is not None:
             convoy = self.estadoBatalla.convoy
-            vertices_ruta = [convoy.vertice_actual] + convoy.ruta_actual
+            vertices_ruta = [convoy.vertice_actual] + [vertice for vertice in convoy.ruta_actual if vertice.id != convoy.vertice_actual.id]
 
             for i in range(len(vertices_ruta) - 1):
-                arco = self.grafoLaberinto.obtenerArco(
-                    vertices_ruta[i].id,
-                    vertices_ruta[i + 1].id
-                )
+                id_origen = vertices_ruta[i].id
+                id_destino = vertices_ruta[i + 1].id
+                if id_origen == id_destino:
+                    continue
+                arco = self.grafoLaberinto.obtenerArco(id_origen, id_destino)
+                arcos_ruta_convoy.append(arco)
 
-                if arco is not None:
-                    arcos_ruta_convoy.append(arco)
         self._dibujar_grafo(
-            self.grafoLaberinto,
-            "laberinto",
-            rect_gm,
-            arcos_destacados=(
-                self.corredoresCubiertos
-                if self.estadoBatalla is None
-                else arcos_ruta_convoy
-            ),
-            color_destacado=(245, 190, 60)
-        )
+        self.grafoLaberinto,
+        "laberinto",
+        rect_gm,
+        arcos_destacados=(
+            self.corredoresCubiertos
+            if self.estadoBatalla is None
+            else arcos_ruta_convoy
+        ),
+        color_destacado=(245, 190, 60)
+    )
         if self.estadoBatalla is not None:
             area_grafo = pygame.Rect(
                 rect_gm.x + 30,
@@ -1309,3 +1290,400 @@ class Renderizado:
 
         self.eventosCombatePendientes.clear()
         self.renderizadoCombate.dibujar()
+
+    def _dibujar_info(self, area):
+        margen = 20
+        ancho_general = min(390, int(area.width * 0.40))
+        self.camposInfo = {}
+
+        panel_general = pygame.Rect(
+            area.x + margen,
+            area.y + margen,
+            ancho_general,
+            area.height - 2 * margen
+        )
+
+        panel_helicopteros = pygame.Rect(
+            panel_general.right + margen,
+            area.y + margen,
+            area.right - panel_general.right - 2 * margen,
+            area.height - 2 * margen
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            self.PANEL,
+            panel_general,
+            border_radius=10
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            self.PANEL,
+            panel_helicopteros,
+            border_radius=10
+        )
+
+        editable = self.estadoBatalla is None
+
+        self._texto(
+            "Parámetros generales",
+            panel_general.x + 20,
+            panel_general.y + 18,
+            self.BLANCO,
+            self.fuente
+        )
+
+        self._texto(
+            "Modifica los valores antes de iniciar la batalla.",
+            panel_general.x + 20,
+            panel_general.y + 52,
+            self.GRIS,
+            self.fuente_pesos
+        )
+
+        parametros = [
+            ("K", "Máximo de torres", self.escenario.k, "int"),
+            ("D0", "Tiempo de referencia", self.escenario.d0, "float"),
+            ("alpha", "Penalización de peligro", self.escenario.alpha, "float"),
+            (
+                "puenteTiempoReconstruccion",
+                "Tiempo de reconstrucción",
+                self.escenario.puenteTiempoReconstruccion,
+                "float"
+            )
+        ]
+
+        y = panel_general.y + 95
+
+        for clave, etiqueta, valor, tipo in parametros:
+            self._dibujar_campo_info(
+                ("general", clave),
+                etiqueta,
+                valor,
+                panel_general.x + 20,
+                y,
+                panel_general.width - 40,
+                editable
+            )
+            y += 76
+
+        pygame.draw.line(
+            self.pantalla,
+            (65, 75, 90),
+            (panel_general.x + 20, y),
+            (panel_general.right - 20, y),
+            1
+        )
+
+        y += 18
+
+        self._texto(
+            "Información del escenario",
+            panel_general.x + 20,
+            y,
+            self.BLANCO,
+            self.fuente_secundaria
+        )
+        y += 30
+
+        enemigos = self.escenario.unidadesEnemigas
+
+        informacion = [
+            ("Beta", self.escenario.beta),
+            ("Personal para reconstruir", self.escenario.puentePersonalRequerido),
+            ("Presupuesto inicial", f"${self.escenario.presupuestoInicial:,.0f}"),
+            ("Tanques", enemigos.get("tanques", 0)),
+            ("Camiones", enemigos.get("camiones", 0)),
+            ("Soldados robot", enemigos.get("soldadosRobot", 0))
+        ]
+
+        for etiqueta, valor in informacion:
+            self._texto(
+                f"{etiqueta}: {valor}",
+                panel_general.x + 20,
+                y,
+                self.GRIS,
+                self.fuente_secundaria
+            )
+            y += 25
+
+        self._texto(
+            "Helicópteros",
+            panel_helicopteros.x + 20,
+            panel_helicopteros.y + 18,
+            self.BLANCO,
+            self.fuente
+        )
+
+        self._texto(
+            "Configuración individual de cada unidad aérea.",
+            panel_helicopteros.x + 20,
+            panel_helicopteros.y + 52,
+            self.GRIS,
+            self.fuente_pesos
+        )
+
+        helicópteros = self.escenario.helicopteros
+
+        if not helicópteros:
+            self._texto(
+                "Este escenario no tiene helicópteros.",
+                panel_helicopteros.x + 20,
+                panel_helicopteros.y + 100,
+                self.GRIS,
+                self.fuente_secundaria
+            )
+            return
+
+        separacion = 15
+        ancho_tarjeta = (panel_helicopteros.width - 40 - separacion) // 2
+        alto_tarjeta = 190
+
+        for indice, datos in enumerate(helicópteros):
+            columna = indice % 2
+            fila = indice // 2
+
+            x = panel_helicopteros.x + 20 + columna * (
+                ancho_tarjeta + separacion
+            )
+            y = panel_helicopteros.y + 95 + fila * (
+                alto_tarjeta + separacion
+            )
+
+            tarjeta = pygame.Rect(
+                x,
+                y,
+                ancho_tarjeta,
+                alto_tarjeta
+            )
+
+            pygame.draw.rect(
+                self.pantalla,
+                (42, 48, 61),
+                tarjeta,
+                border_radius=8
+            )
+
+            self._texto(
+                f"Helicóptero {datos['id']}",
+                tarjeta.x + 15,
+                tarjeta.y + 12,
+                (175, 130, 220),
+                self.fuente_secundaria
+            )
+
+            campos = [
+                ("velocidad", "Velocidad", datos["velocidad"]),
+                ("costo", "Costo", datos["costo"]),
+                ("usosMaximos", "Usos máximos", datos["usosMaximos"])
+            ]
+
+            for numero, (clave, etiqueta, valor) in enumerate(campos):
+                self._dibujar_campo_info(
+                    ("helicoptero", datos["id"], clave),
+                    etiqueta,
+                    valor,
+                    tarjeta.x + 15,
+                    tarjeta.y + 45 + numero * 43,
+                    tarjeta.width - 30,
+                    editable
+                )
+
+        if self.errorInfo:
+            self._texto(
+                self.errorInfo,
+                panel_helicopteros.x + 20,
+                panel_helicopteros.bottom - 25,
+                (235, 100, 100),
+                self.fuente_pesos
+            )
+
+
+    def _dibujar_campo_info(
+        self,
+        clave,
+        etiqueta,
+        valor,
+        x,
+        y,
+        ancho,
+        editable
+    ):
+        self._texto(
+            etiqueta,
+            x,
+            y,
+            self.GRIS,
+            self.fuente_pesos
+        )
+
+        rect = pygame.Rect(x, y + 19, ancho, 32)
+        self.camposInfo[clave] = rect
+
+        activo = self.campoInfoActivo == clave
+
+        color_fondo = (25, 30, 40) if editable else (38, 42, 50)
+        color_borde = (
+            (90, 160, 220)
+            if activo
+            else (75, 85, 100)
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            color_fondo,
+            rect,
+            border_radius=5
+        )
+
+        pygame.draw.rect(
+            self.pantalla,
+            color_borde,
+            rect,
+            2 if activo else 1,
+            border_radius=5
+        )
+
+        contenido = (
+            self.textoCampoInfo
+            if activo
+            else str(valor)
+        )
+
+        self._texto(
+            contenido,
+            rect.x + 9,
+            rect.y + 7,
+            self.BLANCO if editable else self.GRIS,
+            self.fuente_pesos
+        )
+
+    def iniciarEdicionInfo(self, posicion):
+        if self.estadoBatalla is not None:
+            return None
+
+        for clave, rect in self.camposInfo.items():
+            if rect.collidepoint(posicion):
+                self.campoInfoActivo = clave
+                self.textoCampoInfo = str(self._obtener_valor_info(clave))
+                self.errorInfo = None
+                pygame.key.start_text_input()
+                return None
+
+        self.campoInfoActivo = None
+        self.textoCampoInfo = ""
+        pygame.key.stop_text_input()
+        return None
+
+
+    def _obtener_valor_info(self, clave):
+        if clave[0] == "general":
+            return getattr(self.escenario, {
+                "K": "k",
+                "D0": "d0",
+                "alpha": "alpha",
+                "puenteTiempoReconstruccion": "puenteTiempoReconstruccion"
+            }[clave[1]])
+
+        datos = next(
+            helicoptero
+            for helicoptero in self.escenario.helicopteros
+            if helicoptero["id"] == clave[1]
+        )
+
+        return datos[clave[2]]
+
+
+    def procesar_texto_info(self, texto):
+        if self.campoInfoActivo is None:
+            return
+
+        if texto.isprintable():
+            self.textoCampoInfo += texto
+
+
+    def procesar_tecla_info(self, evento):
+        if self.campoInfoActivo is None:
+            return None
+
+        if evento.key == pygame.K_ESCAPE:
+            self.campoInfoActivo = None
+            self.textoCampoInfo = ""
+            self.errorInfo = None
+            pygame.key.stop_text_input()
+            return None
+
+        if evento.key == pygame.K_BACKSPACE:
+            self.textoCampoInfo = self.textoCampoInfo[:-1]
+            return None
+
+        if evento.key != pygame.K_RETURN:
+            return None
+
+        clave = self.campoInfoActivo
+
+        try:
+            if not self.textoCampoInfo.strip():
+                raise ValueError("El campo no puede estar vacío")
+
+            es_entero = (
+                clave == ("general", "K")
+                or (
+                    clave[0] == "helicoptero"
+                    and clave[2] == "usosMaximos"
+                )
+            )
+
+            valor = (
+                int(self.textoCampoInfo)
+                if es_entero
+                else float(self.textoCampoInfo)
+            )
+
+            if clave[0] == "general":
+                setters = {
+                    "K": self.escenario.setK,
+                    "D0": self.escenario.setD0,
+                    "alpha": self.escenario.setAlpha,
+                    "puenteTiempoReconstruccion":
+                        self.escenario.setPuenteTiempoReconstruccion
+                }
+
+                setters[clave[1]](valor)
+
+            else:
+                id_helicoptero = clave[1]
+                atributo = clave[2]
+
+                setters = {
+                    "velocidad": self.escenario.setVelocidadHelicoptero,
+                    "costo": self.escenario.setCostoHelicoptero,
+                    "usosMaximos": self.escenario.setUsosMaximosHelicoptero
+                }
+
+                setters[atributo](id_helicoptero, valor)
+
+            requiere_replanificacion = (
+                clave == ("general", "K")
+                or clave == ("general", "D0")
+            )
+
+            if requiere_replanificacion:
+                self.arbolMinimo = None
+                self.torresElegidas = None
+                self.corredoresCubiertos = None
+
+            self.campoInfoActivo = None
+            self.textoCampoInfo = ""
+            self.errorInfo = None
+            pygame.key.stop_text_input()
+
+            return (
+                "configuracion_actualizada",
+                requiere_replanificacion
+            )
+
+        except ValueError as error:
+            self.errorInfo = str(error)
+            return None

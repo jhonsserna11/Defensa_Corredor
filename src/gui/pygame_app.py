@@ -274,8 +274,21 @@ class PygameApp:
                         self.modal = None
                     continue
 
+                if self.renderizado is not None:
+                    accion = self.renderizado.procesar_tecla_info(evento)
+                    if isinstance(accion, tuple) and accion[0] == "configuracion_actualizada":
+                        if accion[1]:
+                            self.controlador.planificacionRealizada = False
+                            self.controlador.arbolMinimo = None
+                            self.controlador.torresElegidas = None
+                            self.controlador.corredoresCubiertos = None
+                            self.renderizado.actualizarPlanificacion(None, None, None)
+                
                 if evento.key == pygame.K_l:
                     self._seleccionarEscenario()
+            elif evento.type == pygame.TEXTINPUT:
+                if self.renderizado is not None:
+                    self.renderizado.procesar_texto_info(evento.text)
 
     def _seleccionarEscenario(self):
         # Open the system file dialog
@@ -302,7 +315,7 @@ class PygameApp:
             # Initialize the new simulation and renderer
             nuevoControlador = SimulacionControlador(escenario)
 
-            nuevoRenderizado = Renderizado(self.pantalla, escenario.grafoElevado, escenario.grafoLaberinto)
+            nuevoRenderizado = Renderizado(self.pantalla, escenario.grafoElevado, escenario.grafoLaberinto, escenario)
 
             # Update the application only after successful construction
             self.escenario = escenario

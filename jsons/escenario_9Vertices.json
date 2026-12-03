@@ -9,7 +9,7 @@
     "puenteTiempoReconstruccion": 5,
     "puentePersonalRequerido": 2
   },
-  "presupuestoInicial": 5200,
+  "presupuestoInicial": 3000,
   "grafoElevado": {
     "vertices": [
       {
@@ -79,7 +79,7 @@
         "origen": 10,
         "destino": 11,
         "tPie": 5,
-        "tMoto": null
+        "tMoto": 2
       },
       {
         "tipo": "camino",

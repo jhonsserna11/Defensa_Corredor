@@ -1,23 +1,51 @@
+from pathlib import Path
 
 import pygame
 
+from src.domain.Maquina import TipoMaquina
 
-"""
-Handles the visual representation of the enemy convoy.
-"""
-
-
+"""Renders enemy convoy machines as sprites in a compact formation."""
 class RenderizadoConvoy:
 
     def __init__(self, pantalla):
         self.pantalla = pantalla
 
-        self.COLOR_CONVOY = (245, 90, 55)
-        self.COLOR_BORDE = (255, 255, 255)
-        self.COLOR_CENTRO = (35, 35, 35)
+        ruta_imagenes = (
+            Path(__file__).resolve().parent.parent
+            / "assets"
+            / "images"
+        )
+        self.tamano_sprite = 16
+        self.sprites = {
+            TipoMaquina.TANQUE: self._cargarSprite(
+                ruta_imagenes / "tanque.png"
+            ),
+            TipoMaquina.CAMION: self._cargarSprite(
+                ruta_imagenes / "camion.png"
+            ),
+            TipoMaquina.SOLDADO: self._cargarSprite(
+                ruta_imagenes / "robot.png"
+            ),
+        }
+
+    def _cargarSprite(self, ruta):
+        imagen = pygame.image.load(str(ruta)).convert_alpha()
+
+        return pygame.transform.smoothscale(
+            imagen,
+            (self.tamano_sprite, self.tamano_sprite)
+        )
 
     def dibujar(self, convoy, vertices=None, area=None, proyectar=None):
         if convoy is None:
+            return
+
+        maquinas_vivas = [
+            maquina for maquina in convoy.maquinas
+            if maquina.esta_viva()
+        ]
+
+        if not maquinas_vivas:
             return
 
         x, y = convoy.obtenerPosicionInterpolada()
@@ -29,27 +57,26 @@ class RenderizadoConvoy:
                 x, y, vertices, area
             )
 
-        pygame.draw.circle(
-            self.pantalla,
-            self.COLOR_CONVOY,
-            posicion,
-            11
-        )
+        self._dibujarFormacion(maquinas_vivas, posicion)
 
-        pygame.draw.circle(
-            self.pantalla,
-            self.COLOR_BORDE,
-            posicion,
-            11,
-            2
-        )
+    def _dibujarFormacion(self, maquinas, centro):
+        cantidad = len(maquinas)
+        columnas = min(7, cantidad)
+        filas = (cantidad + columnas - 1) // columnas
 
-        pygame.draw.circle(
-            self.pantalla,
-            self.COLOR_CENTRO,
-            posicion,
-            4
-        )
+        inicio_x = centro[0] - ((columnas - 1) * self.tamano_sprite) // 2
+        inicio_y = centro[1] - ((filas - 1) * self.tamano_sprite) // 2
+
+        for indice, maquina in enumerate(maquinas):
+            fila = indice // columnas
+            columna = indice % columnas
+
+            x = inicio_x + columna * self.tamano_sprite
+            y = inicio_y + fila * self.tamano_sprite
+
+            sprite = self.sprites[maquina.tipo]
+
+            self.pantalla.blit(sprite, (x, y))
 
     def _calcularPosicionPantalla(self, x, y, vertices, area):
         if not vertices:

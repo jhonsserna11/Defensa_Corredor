@@ -65,14 +65,62 @@ class Escenario():
         self.idEntrada = idEntrada
         self.idSalida = idSalida
 
-        self.alpha = configuracion["alpha"]
-        self.beta = configuracion["beta"]
-        self.k = configuracion["K"]
-        self.d0 = configuracion["D0"]
-        self.puenteTiempoReconstruccion = configuracion["puenteTiempoReconstruccion"]
+        self.setAlpha(configuracion["alpha"])
+        self.setK(configuracion["K"])
+        self.setD0(configuracion["D0"])
+        self.setPuenteTiempoReconstruccion(configuracion["puenteTiempoReconstruccion"])
         self.puentePersonalRequerido = configuracion["puentePersonalRequerido"]
+        self.beta = configuracion["beta"]
         self.presupuestoInicial = presupuestoInicial
 
         self.unidadesEnemigas = unidadesEnemigas
         self.helicopteros = helicopteros
         self.alturasTorres = alturasTorres
+
+    def setK(self, valor):
+        if not isinstance(valor, int) or isinstance(valor, bool) or valor <= 0:
+            raise ValueError("K debe ser un entero positivo")
+        self.k = valor
+
+    def setD0(self, valor):
+        if not isinstance(valor, (int, float)) or isinstance(valor, bool) or not math.isfinite(valor) or valor <= 0:
+            raise ValueError("D0 debe ser un número positivo y finito")
+        self.d0 = valor
+
+    def setAlpha(self, valor):
+        if not isinstance(valor, (int, float)) or isinstance(valor, bool) or not math.isfinite(valor) or valor < 0:
+            raise ValueError("Alpha debe ser un número no negativo y finito")
+        self.alpha = valor
+
+    def setPuenteTiempoReconstruccion(self, valor):
+        if not isinstance(valor, (int, float)) or isinstance(valor, bool) or not math.isfinite(valor) or valor <= 0:
+            raise ValueError(
+                "El tiempo de reconstrucción debe ser positivo y finito"
+            )
+        self.puenteTiempoReconstruccion = valor
+
+    def _obtenerConfiguracionHelicoptero(self, idHelicoptero):
+        for datos in self.helicopteros:
+            if datos["id"] == idHelicoptero:
+                return datos
+
+        raise ValueError(f"No existe el helicóptero {idHelicoptero}")
+
+    def setVelocidadHelicoptero(self, idHelicoptero, valor):
+        if not isinstance(valor, (int, float)) or isinstance(valor, bool) or not math.isfinite(valor) or valor <= 0:
+            raise ValueError("La velocidad debe ser positiva y finita")
+
+        datos = self._obtenerConfiguracionHelicoptero(idHelicoptero)
+        datos["velocidad"] = valor
+
+    def setCostoHelicoptero(self, idHelicoptero, valor):
+        if not isinstance(valor, (int, float)) or isinstance(valor, bool) or not math.isfinite(valor) or valor < 0:
+            raise ValueError("El costo debe ser no negativo y finito")
+        datos = self._obtenerConfiguracionHelicoptero(idHelicoptero)
+        datos["costo"] = valor
+
+    def setUsosMaximosHelicoptero(self, idHelicoptero, valor):
+        if not isinstance(valor, int) or isinstance(valor, bool) or valor <= 0:
+            raise ValueError("Los usos máximos deben ser enteros positivos")
+        datos = self._obtenerConfiguracionHelicoptero(idHelicoptero)
+        datos["usosMaximos"] = valor

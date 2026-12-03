@@ -48,19 +48,12 @@ class SimulacionControlador:
 
    def iniciarBatalla(self):
       if not self.planificacionRealizada:
-            raise RuntimeError(
-                "No se puede iniciar una batalla sin ejecutar la planeación primero."
-            )
+            raise RuntimeError("No se puede iniciar una batalla sin ejecutar la planeación primero.")
 
       if self.estadoBatalla is not None:
-            raise RuntimeError(
-                "Error: La batalla ya ha sido inicializada."
-            )
+            raise RuntimeError("Error: La batalla ya ha sido inicializada.")
 
-      estadoBatalla = iniciarBatalla(
-            self.escenario,
-            self.torresElegidas
-        )
+      estadoBatalla = iniciarBatalla(self.escenario, self.torresElegidas)
 
       self.estadoBatalla = estadoBatalla
       self.motor = MotorSimulacion(self.escenario, self.estadoBatalla)

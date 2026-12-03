@@ -23,7 +23,7 @@ class Helicoptero:
             not isinstance(costo, (int, float))
             or isinstance(costo, bool)
             or not math.isfinite(costo)
-            or costo <= 0
+            or costo < 0
         ):
             raise ValueError("El costo debe ser positivo y finito")
 
@@ -45,3 +45,20 @@ class Helicoptero:
         self.ubicacion_actual = ubicacion_actual
         self.soldados_transportados = []
         self.disponible = True
+
+    def setVelocidad(self, valor):
+        if not isinstance(valor, (int, float)) or isinstance(valor, bool) or not math.isfinite(valor) or valor <= 0:
+            raise ValueError("La velocidad debe ser positiva y finita")
+        self.velocidad = valor
+
+    def setCosto(self, valor):
+        if not isinstance(valor, (int, float)) or isinstance(valor, bool) or not math.isfinite(valor) or valor < 0:
+            raise ValueError("El costo debe ser no negativo y finito")
+        self.costo = valor
+
+    def setUsosMaximos(self, valor):
+        if not isinstance(valor, int) or isinstance(valor, bool) or valor <= 0:
+            raise ValueError("Los usos máximos deben ser enteros positivos")
+        if valor < self.usosRealizados:
+            raise ValueError("Los usos máximos no pueden ser menores que los ya realizados")
+        self.usosMaximos = valor
