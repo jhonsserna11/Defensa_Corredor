@@ -16,6 +16,7 @@ class EstadoBatalla:
         self.beta = beta
 
         self.operacionesTransporte = {}
+        self.operacionesAereas = {}
 
         self.eventosCombate = []
 

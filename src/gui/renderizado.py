@@ -10,8 +10,9 @@ from src.gui.renderizadoCompra import RenderizadoCompra
 from src.gui.renderizadoConvoy import RenderizadoConvoy
 from src.gui.renderizadoSoldados import RenderizadoSoldados
 from src.gui.renderizadoCombate import RenderizadoCombate
+from src.gui.renderizadoAereo import RenderizadoAereo
 
-
+"""Coordinates the main battle interface and delegates rendering to specialized components."""
 class Renderizado:
 
     # Colores generales
@@ -74,6 +75,10 @@ class Renderizado:
         self.renderizadoSoldados = RenderizadoSoldados(self.pantalla)
         self.renderizadoCombate = RenderizadoCombate(pantalla)
         self.eventosCombatePendientes = []
+
+        self.renderizadoAereo = RenderizadoAereo(self.pantalla, self.fuente, self.fuente_secundaria, self.fuente_pesos, self.BLANCO, self.GRIS)
+        self.helicopteroSeleccionado = None
+        self.modoTransporteAereo = False
 
         # Load tower sprite while preserving transparency.
         rutaTorre = (
@@ -146,6 +151,11 @@ class Renderizado:
         self._dibujar_barra_inferior(ancho, alto)
 
         self.renderizadoCompra.dibujar()
+        
+        if self.estadoBatalla is not None:
+            self.renderizadoAereo.dibujar(
+                self.estadoBatalla.helicopteros
+            )
 
     
     def _dibujar_grafo(self, grafo, tipoGrafo: str, panel, arcos_destacados=None, vertices_destacados=None, color_destacado=(245, 190, 60)):
@@ -344,8 +354,23 @@ class Renderizado:
 
     
     def procesar_click(self, posicion):
+        if self.renderizadoAereo.abierto:
+            id_helicoptero = self.renderizadoAereo.procesar_click(posicion)
+            if id_helicoptero is not None:
+                self.helicopteroSeleccionado = id_helicoptero
+                self.modoTransporteAereo = True
+                self.soldadosSeleccionados.clear()
+                return ("seleccionar_helicoptero", id_helicoptero)
+            return None
+        
         if self.renderizadoCompra.abierto:
             return self.renderizadoCompra.procesar_click(posicion)
+        if ("Cancelar aéreo" in self.botones_accion and self.botones_accion["Cancelar aéreo"].collidepoint(posicion) and self.modoTransporteAereo):
+            self.soldadosSeleccionados.clear()
+            self.helicopteroSeleccionado = None
+            self.modoTransporteAereo = False
+            self.torreSeleccionada = None
+            return "cancelar_transporte_aereo"
         if (
             self.estadoBatalla is not None
             and self.estadoBatalla.estado == "EN_CURSO"
@@ -360,6 +385,9 @@ class Renderizado:
                     return ("seleccionar_torre", torre)
         if ("Comprar" in self.botones_accion and self.botones_accion["Comprar"].collidepoint(posicion) and self.estadoBatalla is not None and self.estadoBatalla.estado == "EN_CURSO"):
             self.renderizadoCompra.abierto = True
+            return None
+        if ("Helicóptero" in self.botones_accion and self.botones_accion["Helicóptero"].collidepoint(posicion) and self.estadoBatalla is not None and self.estadoBatalla.estado == "EN_CURSO"):
+            self.renderizadoAereo.abrir()
             return None
         if (self.arbolMinimo is not None and self.estadoBatalla is None and self.botonIniciarBatalla.collidepoint(posicion)):
             return "iniciar_batalla"
@@ -549,6 +577,10 @@ class Renderizado:
                 posiciones_ge,
                 self.estadoBatalla.operacionesTransporte,
                 self.soldadosSeleccionados
+            )
+            self.renderizadoAereo.dibujarOperaciones(
+                self.estadoBatalla.operacionesAereas,
+                posiciones_ge
             )
 
         self._dibujar_grafo(
@@ -747,6 +779,10 @@ class Renderizado:
                 posiciones_ge,
                 self.estadoBatalla.operacionesTransporte,
                 self.soldadosSeleccionados
+            )
+            self.renderizadoAereo.dibujarOperaciones(
+                self.estadoBatalla.operacionesAereas,
+                posiciones_ge
             )
         if self.estadoBatalla is not None:
             self.renderizadoConvoy.dibujar(
@@ -1147,7 +1183,7 @@ class Renderizado:
             )
 
         # Compact action placeholders; wiring them comes with the operations.
-        acciones = ["Comprar", "Helicóptero"]
+        acciones = ["Comprar", "Cancelar aéreo" if self.modoTransporteAereo else "Helicóptero"]
         ancho_boton = 105
         alto_boton = 34
         separacion = 8
@@ -1179,10 +1215,11 @@ class Renderizado:
                 1,
                 border_radius=6
             )
+            color_texto = (self.BLANCO if en_curso else (115, 120, 130))
             superficie = self.fuente_pesos.render(
                 etiqueta,
                 True,
-                (115, 120, 130)
+                color_texto
             )
             self.pantalla.blit(
                 superficie,

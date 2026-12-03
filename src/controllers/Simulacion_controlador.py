@@ -7,6 +7,7 @@ from src.services.comprarSoldado import comprarSoldado
 
 from src.services.transporteSoldados import ordenarTransporteSoldados
 from src.domain.medioTransporte import MedioTransporte
+from src.services.transporteAereo import ordenarTransporteAereo
 
 class SimulacionControlador:
 
@@ -90,4 +91,20 @@ class SimulacionControlador:
          idsSoldados,
          idTorre,
          medio
+      )
+   
+   def ordenarTransporteAereo(self, idsSoldados, idTorre, idHelicoptero):
+      if self.estadoBatalla is None:
+         raise RuntimeError("La batalla no ha sido iniciada.")
+
+      if self.estadoBatalla.estado != "EN_CURSO":
+         raise RuntimeError("La batalla no está en curso.")
+
+      return ordenarTransporteAereo(
+         self.estadoBatalla,
+         self.grafoElevado,
+         self.escenario.idBase,
+         idsSoldados,
+         idTorre,
+         idHelicoptero
       )

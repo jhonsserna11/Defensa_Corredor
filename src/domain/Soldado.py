@@ -23,6 +23,8 @@ class EstadoSoldado(Enum):
     BASE = "base"
     TRANSITO = "transito"
     TORRE = "torre"
+    RESERVADO_AEREO = "reservado_aereo"
+    AEREO = "aereo"
 
 
 class Soldado():
@@ -78,3 +80,82 @@ class Soldado():
         if self.ultimo_ataque is not None and instante < self.ultimo_ataque:
             raise ValueError(f"No se puede registrar ataque del soldado {self.id} porque el instante ingresado es menor que el ultimo registrado")
         self.ultimo_ataque = instante
+
+    def reservar_transporte_aereo(self):
+        if self.estado is not EstadoSoldado.BASE:
+            raise ValueError(
+                f"El soldado {self.id} no está disponible para transporte aéreo"
+            )
+
+        if self.torre_asignada is not None:
+            raise ValueError(
+                f"El soldado {self.id} ya tiene una torre asignada"
+            )
+
+        self.estado = EstadoSoldado.RESERVADO_AEREO
+
+    def cancelar_reserva_aerea(self):
+        if self.estado is not EstadoSoldado.RESERVADO_AEREO:
+            raise ValueError(
+                f"El soldado {self.id} no tiene una reserva aérea activa"
+            )
+
+        self.estado = EstadoSoldado.BASE
+
+
+    def abordar_helicoptero(self):
+        if self.estado is not EstadoSoldado.RESERVADO_AEREO:
+            raise ValueError(
+                f"El soldado {self.id} no está reservado para este vuelo"
+            )
+
+        self.estado = EstadoSoldado.AEREO
+        self.ubicacion_actual = None
+
+
+    def asignar_torre_aerea(self, torre: "Torre"):
+        from src.domain.Torre import Torre
+
+        if not isinstance(torre, Torre):
+            raise ValueError("El destino debe ser una torre válida")
+
+        if self.estado is not EstadoSoldado.AEREO:
+            raise ValueError(
+                f"El soldado {self.id} no está a bordo de un helicóptero"
+            )
+
+        if self.torre_asignada is not None:
+            raise ValueError(
+                f"El soldado {self.id} ya tiene una torre asignada"
+            )
+
+        self.torre_asignada = torre
+
+
+    def llegar_a_torre_aerea(self):
+        if self.estado is not EstadoSoldado.AEREO:
+            raise ValueError(
+                f"El soldado {self.id} no está siendo transportado por aire"
+            )
+
+        if self.torre_asignada is None:
+            raise ValueError(
+                f"El soldado {self.id} no tiene una torre asignada"
+            )
+
+        self.estado = EstadoSoldado.TORRE
+        self.ubicacion_actual = self.torre_asignada.vertice
+
+
+    def regresar_a_base_aerea(self, base: Vertice):
+        if self.estado is not EstadoSoldado.AEREO:
+            raise ValueError(
+                f"El soldado {self.id} no está a bordo de un helicóptero"
+            )
+
+        if not isinstance(base, Vertice):
+            raise ValueError("La base debe ser un vértice válido")
+
+        self.estado = EstadoSoldado.BASE
+        self.ubicacion_actual = base
+        self.torre_asignada = None

@@ -7,6 +7,7 @@ from src.domain.EstadoBatalla import EstadoBatalla
 from src.services.seleccionarSiguienteVertice import seleccionarSiguienteVertice
 from src.services.actualizarTransporteSoldados import actualizarTransporteSoldados
 from src.services.actualizarCombate import actualizarCombate
+from src.services.actualizarTransporteAereo import actualizarTransporteAereo
 
 from src.structures.Puente import Puente
 
@@ -53,6 +54,12 @@ class MotorSimulacion:
 
         # Update ground soldier transportation.
         actualizarTransporteSoldados(
+            self.estadoBatalla,
+            self.grafoElevado,
+            dt_simulacion
+        )
+        # Update air transportation.
+        actualizarTransporteAereo(
             self.estadoBatalla,
             self.grafoElevado,
             dt_simulacion

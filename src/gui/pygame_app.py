@@ -168,18 +168,59 @@ class PygameApp:
                                     "mensaje": str(error),
                                     "tipo": "error"
                                 }
-                        elif isinstance(accion, tuple) and accion[0] == "seleccionar_torre":
-                            self.torreDestinoPendiente = accion[1]
 
-                            self.modal = {
-                                "titulo": "Medio de transporte:",
-                                "mensaje": (
-                                    "tecla P -> A pie\n\n--------------------"
-                                    "tecla M -> Motocicleta\n\n----------"
-                                    "Presiona ESC para cancelar."
-                                ),
-                                "tipo": "info"
-                            }
+                        elif (isinstance(accion, tuple) and accion[0] == "seleccionar_helicoptero"):
+                            self.renderizado.helicopteroSeleccionado = accion[1]
+
+                        elif isinstance(accion, tuple) and accion[0] == "seleccionar_torre":
+                            if self.renderizado.modoTransporteAereo:
+                                try:
+                                    ids_soldados = list(
+                                        self.renderizado.soldadosSeleccionados
+                                    )
+
+                                    id_helicoptero = (
+                                        self.renderizado.helicopteroSeleccionado
+                                    )
+
+                                    self.controlador.ordenarTransporteAereo(
+                                        ids_soldados,
+                                        accion[1],
+                                        id_helicoptero
+                                    )
+
+                                    self.modal = {
+                                        "titulo": "Transporte aéreo ordenado",
+                                        "mensaje": (
+                                            "El helicóptero comenzó la operación."
+                                        ),
+                                        "tipo": "exito"
+                                    }
+
+                                    self.renderizado.soldadosSeleccionados.clear()
+                                    self.renderizado.torreSeleccionada = None
+                                    self.renderizado.helicopteroSeleccionado = None
+                                    self.renderizado.modoTransporteAereo = False
+
+                                except Exception as error:
+                                    self.modal = {
+                                        "titulo": "Error en el transporte aéreo",
+                                        "mensaje": str(error),
+                                        "tipo": "error"
+                                    }
+
+                            else:
+                                self.torreDestinoPendiente = accion[1]
+
+                                self.modal = {
+                                    "titulo": "Medio de transporte:",
+                                    "mensaje": (
+                                        "tecla P -> A pie\n\n--------------------"
+                                        "tecla M -> Motocicleta\n\n----------"
+                                        "Presiona ESC para cancelar."
+                                    ),
+                                    "tipo": "info"
+                                }
                     if self.renderizado is None and self.botonCargar.collidepoint(evento.pos):
                         self._seleccionarEscenario()
 

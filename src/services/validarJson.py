@@ -86,6 +86,7 @@ def validarJson(json: dict) -> bool:
         raise ValueError("El parametro vertices debe existir en grafoElevado")
     if not isinstance(json["grafoElevado"]["vertices"], list):
         raise ValueError("EL parametro vertices de grafoElevado debe ser una lista")
+    ids_helipuertos = set()
     for vertice in json["grafoElevado"]["vertices"]:
         if not isinstance(vertice, dict):
             raise ValueError("El contenido de la lista vertices de grafoElevado deben ser diccionarios")
@@ -99,6 +100,8 @@ def validarJson(json: dict) -> bool:
             raise ValueError(f"El vertice elevado {vertice["id"]} debe tener el parametro tipo")
         if vertice["tipo"] not in [tipo.value for tipo in TipoVertice]:
             raise ValueError(f"El parametro tipo del vertice elevado {vertice["id"]} debe ser un tipo válido")
+        if vertice["tipo"] == TipoVertice.HELIPUERTO.value:
+            ids_helipuertos.add(vertice["id"])
         if vertice["tipo"] == TipoVertice.CANDIDATO_TORRE.value:
             if "radioVigilancia" not in vertice:
                 raise ValueError("El vertice tipo candidato_torre debe tener el parametro radioVigilancia")
@@ -226,14 +229,21 @@ def validarJson(json: dict) -> bool:
         raise ValueError("El parametro helicopteros debe existir en el json")
     if not isinstance(json["helicopteros"], list):
         raise ValueError("El parametro helicopteros debe ser tipo lista")
-
+    ids_helicopteros = set()
     for helicoptero in json["helicopteros"]:
         if not isinstance(helicoptero, dict):
             raise ValueError("Los parametros dentro de la lista helicopteros deben ser diccionarios")
         if "id" not in helicoptero:
             raise ValueError("El parametro id debe existir en todos los helicopteros")
+        if helicoptero["id"] in ids_helicopteros:
+            raise ValueError(f"El id {helicoptero['id']} esta repetido en la lista de helicopteros")
+        ids_helicopteros.add(helicoptero["id"])
         if "posicionInicial" not in helicoptero:
             raise ValueError(f"El parametro posicionIncial debe existir en el helicoptero {helicoptero["id"]}")
+        if not isinstance(helicoptero["posicionInicial"], int) or isinstance(helicoptero["posicionInicial"], bool):
+            raise ValueError(f"La posicionInicial del helicoptero {helicoptero['id']} debe ser un entero")
+        if helicoptero["posicionInicial"] not in ids_helipuertos:
+            raise ValueError(f"La posicionInicial del helicoptero {helicoptero['id']} debe corresponder a un vertice HELIPUERTO existente")
         if "velocidad" not in helicoptero:
             raise ValueError(f"El parametro velocidad debe existir en el helicoptero {helicoptero["id"]}")
         if not isinstance(helicoptero["velocidad"], (float, int)) or isinstance(helicoptero["velocidad"], bool) or helicoptero["velocidad"]<=0:

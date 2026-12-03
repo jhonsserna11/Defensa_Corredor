@@ -30,23 +30,36 @@ class RenderizadoSoldados:
         soldados = list(soldados)
         soldados_seleccionados = soldados_seleccionados or set()
 
-        # Soldiers that remain at the base.
+        # Soldiers physically present at the base.
         soldados_base = [
             soldado for soldado in soldados
-            if soldado.estado == EstadoSoldado.BASE
+            if soldado.estado in (
+                EstadoSoldado.BASE,
+                EstadoSoldado.RESERVADO_AEREO
+            )
         ]
 
-        posiciones_base = self.obtener_posiciones(
+        posiciones_base_visibles = self.obtener_posiciones(
             soldados_base,
             posicion_base
         )
 
         for soldado in soldados_base:
+            reservado = soldado.estado is EstadoSoldado.RESERVADO_AEREO
+
             self._dibujar_soldado(
                 soldado,
-                posiciones_base[soldado.id],
-                soldado.id in soldados_seleccionados
+                posiciones_base_visibles[soldado.id],
+                soldado.id in soldados_seleccionados,
+                reservado
             )
+
+        # Only available soldiers can be selected for another transport.
+        posiciones_base = {
+            soldado.id: posiciones_base_visibles[soldado.id]
+            for soldado in soldados_base
+            if soldado.estado is EstadoSoldado.BASE
+        }
 
         # Associate each soldier in transit with its transport operation.
         operaciones_por_soldado = {}
@@ -162,7 +175,7 @@ class RenderizadoSoldados:
 
         return int(x), int(y)
 
-    def _dibujar_soldado(self, soldado, posicion, seleccionado=False):
+    def _dibujar_soldado(self, soldado, posicion, seleccionado=False, reservado=False):
         x, y = posicion
 
         color = self.COLORES_ESPECIALIDAD.get(
@@ -184,6 +197,15 @@ class RenderizadoSoldados:
             self.RADIO_SOLDADO,
             2
         )
+
+        if reservado:
+            pygame.draw.circle(
+                self.pantalla,
+                (245, 190, 60),
+                (x, y),
+                self.RADIO_SOLDADO + 4,
+                2
+            )
 
         if seleccionado:
             pygame.draw.circle(

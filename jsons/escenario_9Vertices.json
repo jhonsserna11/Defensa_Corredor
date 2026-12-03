@@ -307,7 +307,14 @@
     {
       "id": "H1",
       "posicionInicial": 16,
-      "velocidad": 55,
+      "velocidad": 100,
+      "costo": 175,
+      "usosMaximos": 5
+    },
+    {
+      "id": "H2",
+      "posicionInicial": 16,
+      "velocidad": 100,
       "costo": 175,
       "usosMaximos": 5
     }
