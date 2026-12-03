@@ -102,13 +102,15 @@ class MotorSimulacion:
                 return
 
             if convoy.arco_actual is None:
-                siguiente = seleccionarSiguienteVertice(
+                siguiente, ruta = seleccionarSiguienteVertice(
                     self.estadoBatalla,
                     self.grafoLaberinto,
                     convoy.vertice_actual,
                     convoy.vertice_anterior,
                     self.verticeSalida
                 )
+
+                convoy.ruta_actual = ruta
 
                 arco = self.grafoLaberinto.obtenerArco(
                     convoy.vertice_actual.id,

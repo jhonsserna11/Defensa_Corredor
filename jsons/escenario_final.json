@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "nombre": "operacion_defensa_corredor",
+  "config": {
+    "beta": 0.35,
+    "alpha": 1.8,
+    "K": 6,
+    "D0": 3,
+    "puenteTiempoReconstruccion": 8,
+    "puentePersonalRequerido": 2
+  },
+  "presupuestoInicial": 8500,
+  "grafoElevado": {
+    "vertices": [
+      {"id": 10, "x": 40, "y": 300, "tipo": "base"},
+      {"id": 11, "x": 145, "y": 155, "tipo": "transito"},
+      {"id": 12, "x": 145, "y": 445, "tipo": "transito"},
+      {"id": 13, "x": 245, "y": 75, "tipo": "candidato_torre", "radioVigilancia": 150, "alturaTorre": 18},
+      {"id": 14, "x": 260, "y": 245, "tipo": "candidato_torre", "radioVigilancia": 175, "alturaTorre": 24},
+      {"id": 15, "x": 255, "y": 520, "tipo": "transito"},
+      {"id": 16, "x": 365, "y": 135, "tipo": "helipuerto"},
+      {"id": 17, "x": 375, "y": 350, "tipo": "candidato_torre", "radioVigilancia": 160, "alturaTorre": 15},
+      {"id": 18, "x": 380, "y": 520, "tipo": "transito"},
+      {"id": 19, "x": 485, "y": 65, "tipo": "candidato_torre", "radioVigilancia": 145, "alturaTorre": 20},
+      {"id": 20, "x": 500, "y": 235, "tipo": "transito"},
+      {"id": 21, "x": 500, "y": 420, "tipo": "candidato_torre", "radioVigilancia": 180, "alturaTorre": 25},
+      {"id": 22, "x": 600, "y": 115, "tipo": "candidato_torre", "radioVigilancia": 135, "alturaTorre": 12},
+      {"id": 23, "x": 610, "y": 315, "tipo": "transito"},
+      {"id": 24, "x": 610, "y": 510, "tipo": "helipuerto"},
+      {"id": 25, "x": 700, "y": 175, "tipo": "candidato_torre", "radioVigilancia": 160, "alturaTorre": 22},
+      {"id": 26, "x": 710, "y": 390, "tipo": "transito"},
+      {"id": 27, "x": 760, "y": 285, "tipo": "helipuerto"}
+    ],
+    "arcos": [
+      {"tipo": "camino", "origen": 10, "destino": 11, "tPie": 5, "tMoto": 2},
+      {"tipo": "camino", "origen": 10, "destino": 12, "tPie": 7, "tMoto": 3},
+      {"tipo": "camino", "origen": 11, "destino": 13, "tPie": 4, "tMoto": 2},
+      {"tipo": "camino", "origen": 11, "destino": 14, "tPie": 6, "tMoto": null},
+      {"tipo": "camino", "origen": 12, "destino": 14, "tPie": 5, "tMoto": 3},
+      {"tipo": "camino", "origen": 12, "destino": 15, "tPie": 4, "tMoto": 2},
+      {"tipo": "camino", "origen": 13, "destino": 14, "tPie": 5, "tMoto": 2},
+      {
+        "tipo": "puente",
+        "origen": 14,
+        "destino": 16,
+        "tPie": 7,
+        "tMoto": 4,
+        "resistenciaMaxima": 6,
+        "resistenciaActual": 3
+      },
+      {"tipo": "camino", "origen": 14, "destino": 17, "tPie": 5, "tMoto": 2},
+      {"tipo": "camino", "origen": 15, "destino": 17, "tPie": null, "tMoto": 3},
+      {"tipo": "camino", "origen": 15, "destino": 18, "tPie": 4, "tMoto": 2},
+      {"tipo": "camino", "origen": 16, "destino": 19, "tPie": 5, "tMoto": 2},
+      {"tipo": "camino", "origen": 16, "destino": 20, "tPie": 6, "tMoto": 3},
+      {
+        "tipo": "puente",
+        "origen": 17,
+        "destino": 20,
+        "tPie": 8,
+        "tMoto": 4,
+        "resistenciaMaxima": 5,
+        "resistenciaActual": 2
+      },
+      {"tipo": "camino", "origen": 17, "destino": 18, "tPie": 4, "tMoto": 2},
+      {"tipo": "camino", "origen": 18, "destino": 21, "tPie": 5, "tMoto": null},
+      {"tipo": "camino", "origen": 19, "destino": 20, "tPie": 4, "tMoto": 2},
+      {"tipo": "camino", "origen": 19, "destino": 22, "tPie": 6, "tMoto": 3},
+      {"tipo": "camino", "origen": 20, "destino": 21, "tPie": 5, "tMoto": 2},
+      {"tipo": "camino", "origen": 20, "destino": 23, "tPie": 6, "tMoto": 3},
+      {"tipo": "camino", "origen": 21, "destino": 23, "tPie": 4, "tMoto": 2},
+      {"tipo": "camino", "origen": 21, "destino": 24, "tPie": 7, "tMoto": 3},
+      {"tipo": "camino", "origen": 22, "destino": 25, "tPie": 5, "tMoto": 2},
+      {"tipo": "camino", "origen": 22, "destino": 23, "tPie": 6, "tMoto": null},
+      {
+        "tipo": "puente",
+        "origen": 23,
+        "destino": 25,
+        "tPie": 8,
+        "tMoto": 5,
+        "resistenciaMaxima": 6,
+        "resistenciaActual": 4
+      },
+      {"tipo": "camino", "origen": 23, "destino": 26, "tPie": 5, "tMoto": 2},
+      {"tipo": "camino", "origen": 24, "destino": 26, "tPie": 4, "tMoto": 2},
+      {"tipo": "camino", "origen": 25, "destino": 27, "tPie": 5, "tMoto": 2},
+      {"tipo": "camino", "origen": 26, "destino": 27, "tPie": 6, "tMoto": 3}
+    ]
+  },
+  "grafoLaberinto": {
+    "vertices": [
+      {"id": 40, "x": 40, "y": 300, "tipo": "entrada"},
+      {"id": 41, "x": 135, "y": 145, "tipo": "transito"},
+      {"id": 42, "x": 135, "y": 455, "tipo": "transito"},
+      {"id": 43, "x": 235, "y": 70, "tipo": "transito"},
+      {"id": 44, "x": 245, "y": 245, "tipo": "transito"},
+      {"id": 45, "x": 245, "y": 525, "tipo": "transito"},
+      {"id": 46, "x": 350, "y": 135, "tipo": "transito"},
+      {"id": 47, "x": 355, "y": 350, "tipo": "transito"},
+      {"id": 48, "x": 365, "y": 520, "tipo": "transito"},
+      {"id": 49, "x": 470, "y": 65, "tipo": "transito"},
+      {"id": 50, "x": 475, "y": 235, "tipo": "transito"},
+      {"id": 51, "x": 480, "y": 425, "tipo": "transito"},
+      {"id": 52, "x": 585, "y": 115, "tipo": "transito"},
+      {"id": 53, "x": 590, "y": 315, "tipo": "transito"},
+      {"id": 54, "x": 595, "y": 510, "tipo": "transito"},
+      {"id": 55, "x": 690, "y": 175, "tipo": "transito"},
+      {"id": 56, "x": 700, "y": 390, "tipo": "transito"},
+      {"id": 57, "x": 760, "y": 285, "tipo": "salida"}
+    ],
+    "arcos": [
+      {"origen": 40, "destino": 41, "longitud": 180, "velocidad": 12},
+      {"origen": 40, "destino": 42, "longitud": 190, "velocidad": 12},
+      {"origen": 41, "destino": 43, "longitud": 140, "velocidad": 14},
+      {"origen": 41, "destino": 44, "longitud": 165, "velocidad": 16.5},
+      {"origen": 42, "destino": 44, "longitud": 155, "velocidad": 15.5},
+      {"origen": 42, "destino": 45, "longitud": 150, "velocidad": 15},
+      {"origen": 43, "destino": 46, "longitud": 170, "velocidad": 17},
+      {"origen": 44, "destino": 46, "longitud": 155, "velocidad": 15.5},
+      {"origen": 44, "destino": 47, "longitud": 180, "velocidad": 18},
+      {"origen": 45, "destino": 47, "longitud": 165, "velocidad": 16.5},
+      {"origen": 45, "destino": 48, "longitud": 175, "velocidad": 17.5},
+      {"origen": 46, "destino": 49, "longitud": 160, "velocidad": 16},
+      {"origen": 46, "destino": 50, "longitud": 175, "velocidad": 17.5},
+      {"origen": 47, "destino": 50, "longitud": 160, "velocidad": 16},
+      {"origen": 47, "destino": 51, "longitud": 175, "velocidad": 17.5},
+      {"origen": 48, "destino": 51, "longitud": 155, "velocidad": 15.5},
+      {"origen": 49, "destino": 52, "longitud": 180, "velocidad": 18},
+      {"origen": 50, "destino": 52, "longitud": 165, "velocidad": 16.5},
+      {"origen": 50, "destino": 53, "longitud": 170, "velocidad": 17},
+      {"origen": 51, "destino": 53, "longitud": 160, "velocidad": 16},
+      {"origen": 51, "destino": 54, "longitud": 180, "velocidad": 18},
+      {"origen": 52, "destino": 55, "longitud": 175, "velocidad": 17.5},
+      {"origen": 53, "destino": 55, "longitud": 160, "velocidad": 16},
+      {"origen": 53, "destino": 56, "longitud": 175, "velocidad": 17.5},
+      {"origen": 54, "destino": 56, "longitud": 165, "velocidad": 16.5},
+      {"origen": 55, "destino": 57, "longitud": 190, "velocidad": 9.5},
+      {"origen": 56, "destino": 57, "longitud": 180, "velocidad": 12}
+    ]
+  },
+  "unidadesEnemigas": {
+    "tanques": 8,
+    "camiones": 6,
+    "soldadosRobot": 24
+  },
+  "helicopteros": [
+    {
+      "id": "H1",
+      "posicionInicial": 16,
+      "velocidad": 100,
+      "costo": 175,
+      "usosMaximos": 6
+    },
+    {
+      "id": "H2",
+      "posicionInicial": 16,
+      "velocidad": 100,
+      "costo": 175,
+      "usosMaximos": 6
+    },
+    {
+      "id": "H3",
+      "posicionInicial": 24,
+      "velocidad": 100,
+      "costo": 200,
+      "usosMaximos": 5
+    }
+  ]
+}

@@ -79,7 +79,7 @@
         "origen": 10,
         "destino": 11,
         "tPie": 5,
-        "tMoto": 2
+        "tMoto": null
       },
       {
         "tipo": "camino",
@@ -99,7 +99,7 @@
         "tipo": "camino",
         "origen": 10,
         "destino": 12,
-        "tPie": 7,
+        "tPie": null,
         "tMoto": 3
       },
       {

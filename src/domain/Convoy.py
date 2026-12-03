@@ -26,6 +26,8 @@ class Convoy:
         self.arco_actual = None
         self.tiempo_transcurrido = 0.0
 
+        self.ruta_actual = []
+
     def iniciar_tramo(self, siguiente: Vertice, arco: Arco_laberinto):
         if self.arco_actual is not None or self.vertice_siguiente is not None:
             raise ValueError("El convoy ya esta recorriendo un tramo")

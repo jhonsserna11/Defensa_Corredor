@@ -582,13 +582,29 @@ class Renderizado:
                 self.estadoBatalla.operacionesAereas,
                 posiciones_ge
             )
+        arcos_ruta_convoy = []
+        if self.estadoBatalla is not None:
+            convoy = self.estadoBatalla.convoy
+            vertices_ruta = [convoy.vertice_actual] + convoy.ruta_actual
 
+            for i in range(len(vertices_ruta) - 1):
+                arco = self.grafoLaberinto.obtenerArco(
+                    vertices_ruta[i].id,
+                    vertices_ruta[i + 1].id
+                )
+
+                if arco is not None:
+                    arcos_ruta_convoy.append(arco)
         self._dibujar_grafo(
             self.grafoLaberinto,
             "laberinto",
             rect_gm,
-            arcos_destacados=(self.corredoresCubiertos if self.estadoBatalla is None else None),
-            color_destacado=(70, 210, 190)
+            arcos_destacados=(
+                self.corredoresCubiertos
+                if self.estadoBatalla is None
+                else arcos_ruta_convoy
+            ),
+            color_destacado=(245, 190, 60)
         )
         if self.estadoBatalla is not None:
             area_grafo = pygame.Rect(
