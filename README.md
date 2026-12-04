@@ -45,7 +45,7 @@ Los m√≥dulos `tkinter`, `json`, `ctypes` y `sys` pertenecen a la biblioteca est√
 1. Clonar el repositorio:
 
    ```bash
-   git clone <URL_DEL_REPOSITORIO>
+   git clone <https://github.com/jhonsserna11/Defensa_Corredor.git>
    ```
 
 2. Ingresar al directorio del proyecto:
@@ -54,25 +54,13 @@ Los m√≥dulos `tkinter`, `json`, `ctypes` y `sys` pertenecen a la biblioteca est√
    cd Defensa_Corredor
    ```
 
-3. Crear un entorno virtual:
-
-   ```bash
-   python -m venv venv
-   ```
-
-4. Activar el entorno virtual:
-
-   ```bash
-   venv\Scripts\activate
-   ```
-
-5. Instalar Pygame:
+3. Instalar Pygame:
 
    ```bash
    pip install pygame
    ```
 
-6. Instalar Pytest si se desea ejecutar la suite de pruebas:
+4. Instalar Pytest si se desea ejecutar la suite de pruebas:
 
    ```bash
    pip install pytest
