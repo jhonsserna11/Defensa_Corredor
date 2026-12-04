@@ -5,6 +5,7 @@ from src.domain.Soldado import EspecialidadSoldado
 
 import math
 
+"""Calculates dynamic corridor weights based on travel time and potential damage from defensive soldiers."""
 def calcularPesoCorredor(estadoActual: EstadoBatalla, corredor: Arco_laberinto):
     if not isinstance(estadoActual, EstadoBatalla):
         raise ValueError("El parametro estadoActual tiene que ser tipo EstadoBatalla")

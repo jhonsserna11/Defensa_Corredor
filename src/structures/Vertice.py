@@ -11,7 +11,7 @@ class TipoVertice(Enum):
     ENTRADA = "entrada"
     SALIDA = "salida"
 
-
+"""Defines graph vertices, coordinates, types, and associated properties."""
 class Vertice:
     def __init__(
         self,

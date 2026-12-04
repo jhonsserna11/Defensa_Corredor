@@ -3,7 +3,7 @@ import pygame
 from src.domain.Soldado import EspecialidadSoldado, EstadoSoldado
 from src.domain.medioTransporte import MedioTransporte
 
-
+"""Renders soldiers at the base, in transit, and at defensive towers, including their selection states."""
 class RenderizadoSoldados:
 
     COLORES_ESPECIALIDAD = {

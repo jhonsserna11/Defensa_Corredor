@@ -1,6 +1,7 @@
 from src.structures.Vertice import Vertice
 from src.structures.Arco import Arco
 
+"""Implements an undirected graph using an adjacency list and manages vertices and edges."""
 class Grafo:
     def __init__(self, vertices: list[Vertice], arcos: list[Arco], clase_arcos):
         ids = []

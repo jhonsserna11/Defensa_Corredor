@@ -8,6 +8,7 @@ from src.algorithms.calcularTiemposMST import calcularTiemposMST
 
 import math
 
+"""Plans defensive tower positions using minimum spanning trees and greedy corridor coverage."""
 def planificarPosicionesDefensivas(grafoElevado: Grafo, grafoLaberinto: Grafo, base:Vertice, K: int, D0: float):
     if not grafoElevado.claseArcos == Arco_elevado:
         raise TypeError(f"El grafo {grafoElevado} debe ser tipo elevado")

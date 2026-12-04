@@ -1,6 +1,7 @@
 from src.structures.Vertice import TipoVertice
 import math
 
+"""Validates scenario JSON data and ensures its structure and values meet the required constraints."""
 def validarJson(json: dict) -> bool:
     if "version" not in json:
         raise ValueError("El JSON debe tener el parametro version")

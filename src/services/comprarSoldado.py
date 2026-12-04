@@ -2,6 +2,7 @@ from src.domain.EstadoBatalla import EstadoBatalla
 from src.domain.Escenario import Escenario
 from src.domain.Soldado import Soldado, EspecialidadSoldado
 
+"""Handles soldier purchases, validates available funds, and registers new soldiers at the base."""
 def comprarSoldado(escenario: Escenario, estadoActual: EstadoBatalla, cantidad: int, especialidad: EspecialidadSoldado|str):
     if not isinstance(escenario, Escenario):
         raise ValueError("el parametro escenario debe ser tipo Escenario")

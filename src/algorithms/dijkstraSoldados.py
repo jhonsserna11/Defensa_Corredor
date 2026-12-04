@@ -5,7 +5,7 @@ from src.structures.Vertice import Vertice
 from src.domain.medioTransporte import MedioTransporte
 from src.structures.Puente import Puente
 
-
+"""Finds the shortest valid route for soldiers using Dijkstra's algorithm and transportation-specific edge weights."""
 def dijkstraSoldados(grafo: Grafo, actual: Vertice, final: Vertice, medio: MedioTransporte):
 
     if (

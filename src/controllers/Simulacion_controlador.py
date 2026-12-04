@@ -9,6 +9,7 @@ from src.services.transporteSoldados import ordenarTransporteSoldados
 from src.domain.medioTransporte import MedioTransporte
 from src.services.transporteAereo import ordenarTransporteAereo
 
+"""Coordinates scenario planning, battle initialization, purchases, transportation, and simulation updates."""
 class SimulacionControlador:
 
    def __init__(self, escenario):

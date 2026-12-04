@@ -1,6 +1,7 @@
 from src.structures.Arco import Arco
 import math
 
+"""Defines elevated graph edges with optional walking and motorcycle travel times."""
 class Arco_elevado(Arco):
     def __init__(self, verticeA, verticeB, tPie: float|None, tMoto: float|None):
         if not isinstance(tPie, (float, int, type(None))) or not isinstance(tMoto, (float, int, type(None))) or isinstance(tPie, bool) or isinstance(tMoto, bool):

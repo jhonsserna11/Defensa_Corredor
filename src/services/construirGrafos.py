@@ -4,6 +4,7 @@ from src.structures.Arco_elevado import Arco_elevado
 from src.structures.Arco_laberinto import Arco_laberinto
 from src.algorithms.recorridosGrafo import BFS
 
+"""Builds and validates the elevated and maze graphs, including their required special vertices and connectivity."""
 def construirGrafos(verticesElevado: list[Vertice], arcosElevado: list[Arco_elevado], verticesLaberinto: list[Vertice], arcosLaberinto: list[Arco_laberinto]):
     base = None
     entrada = None

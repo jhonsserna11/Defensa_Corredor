@@ -1,6 +1,7 @@
 from src.structures.Arco_elevado import Arco_elevado
 from collections import deque
 
+"""Calculates walking travel times from the base to every vertex in a minimum spanning tree."""
 def calcularTiemposMST(arbol: list[Arco_elevado], base: int):
     adyacenciasArbol = {base: {}}
     for arco in arbol:

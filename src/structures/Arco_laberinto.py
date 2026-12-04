@@ -1,6 +1,7 @@
 from src.structures.Arco import Arco
 import math
 
+"""Defines maze edges with length, traversal speed, and travel time calculations."""
 class Arco_laberinto(Arco):
     def __init__(self, verticeA, verticeB, longitud: float|int, velocidad: float|int):
         if not isinstance(longitud, (float, int)) or isinstance(longitud, bool) or not isinstance(velocidad, (float, int)) or isinstance(velocidad, bool):

@@ -8,7 +8,7 @@ from src.controllers.Simulacion_controlador import SimulacionControlador
 from src.gui.renderizado import Renderizado
 from src.domain.medioTransporte import MedioTransporte
 
-
+"""Runs the Pygame application, manages user input, and coordinates scenario loading and simulation rendering."""
 class PygameApp:
 
     FPS = 60

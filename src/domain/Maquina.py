@@ -11,7 +11,7 @@ class TipoMaquina(Enum):
         self.vida_maxima = vida_maxima
         self.recompensa = recompensa
 
-"""Represents an enemy vehicle or combat unit with health and reward attributes."""
+"""Defines enemy unit types, health attributes, damage handling, and elimination states."""
 class Maquina:
     def __init__(self, id, tipo):
         if not isinstance(id, int) or isinstance(id, bool) or id <= 0:
